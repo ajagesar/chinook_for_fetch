@@ -286,43 +286,59 @@ def evaluate_apacheiv_recalibrated(eval_label):
     return results
 
 
-def evaluate_xgb_recalibrated(eval_label):
-
-    # load X_test and y_test
-    X_test = pd.read_csv(ROOT + 'data/intermediate/X_test_imputed.csv')
-    y_test = pd.read_csv(ROOT + 'data/intermediate/y_test.csv')['in_icu_death']
-    test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
-
-    # filter to the correct population based on eval_label
-    if eval_label == "vs_ap4_cabg":
-        test = test.loc[test['nice_ap4_model'] == "CABG"]
-    elif eval_label == "vs_ap4_noncabg":
-        test = test.loc[test['nice_ap4_model'] == "NON CABG"]
-
-    # load model
+def evaluate_xgb_recalibrated(X_test, y_test):
     filename = config['model_algorithms']['xgb']['filename']
     with open(ROOT + f'data/final/models/{filename}', 'rb') as file:
         model = pickle.load(file)
 
-    # --- get raw XGB predicted probabilities ---
     y_pred_proba = model.predict_proba(X_test)[:, 1]
-
-    # --- split into calibration-train and calibration-eval ---
     logit = np.log(y_pred_proba / (1 - y_pred_proba)).reshape(-1, 1)
 
     logit_cal, logit_eval, y_cal, y_eval = train_test_split(
         logit, y_test, test_size=0.3, random_state=random_state
     )
-
-    # --- fit recalibration model on calibration split only ---
     xgb_recalibrated = LogisticRegression(penalty=None, max_iter=10000)
     xgb_recalibrated.fit(logit_cal, y_cal)
-
-    # --- evaluate on held-out eval split ---
-    y_pred_proba_recal = xgb_recalibrated.predict_proba(logit_eval)[:, 1]
-    results = evaluate_subset(y_eval, y_pred_proba_recal)
     
-    return results
+    return evaluate_subset(y_eval, xgb_recalibrated.predict_proba(logit_eval)[:, 1])
+
+# def evaluate_xgb_recalibrated(eval_label):
+
+    # # load X_test and y_test
+    # X_test = pd.read_csv(ROOT + 'data/intermediate/X_test_imputed.csv')
+    # y_test = pd.read_csv(ROOT + 'data/intermediate/y_test.csv')['in_icu_death']
+    # test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+
+    # # filter to the correct population based on eval_label
+    # if eval_label == "vs_ap4_cabg":
+    #     test = test.loc[test['nice_ap4_model'] == "CABG"]
+    # elif eval_label == "vs_ap4_noncabg":
+    #     test = test.loc[test['nice_ap4_model'] == "NON CABG"]
+
+    # # load model
+    # filename = config['model_algorithms']['xgb']['filename']
+    # with open(ROOT + f'data/final/models/{filename}', 'rb') as file:
+    #     model = pickle.load(file)
+
+    # # --- get raw XGB predicted probabilities ---
+    # y_pred_proba = model.predict_proba(X_test)[:, 1]
+
+    # # --- split into calibration-train and calibration-eval ---
+    # logit = np.log(y_pred_proba / (1 - y_pred_proba)).reshape(-1, 1)
+
+    # logit_cal, logit_eval, y_cal, y_eval = train_test_split(
+    #     logit, y_test, test_size=0.3, random_state=random_state
+    # )
+
+    # # --- fit recalibration model on calibration split only ---
+    # xgb_recalibrated = LogisticRegression(penalty=None, max_iter=10000)
+    # xgb_recalibrated.fit(logit_cal, y_cal)
+
+    # # --- evaluate on held-out eval split ---
+    # y_pred_proba_recal = xgb_recalibrated.predict_proba(logit_eval)[:, 1]
+    # results = evaluate_subset(y_eval, y_pred_proba_recal)
+    
+    # return results
 
 
 def evaluate_subset(y_test, y_pred_proba, y_pred=None):
