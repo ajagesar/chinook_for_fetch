@@ -66,6 +66,10 @@ def get_table_1():
 
     train = pd.read_csv(ROOT + "data/intermediate/train_data_complete.csv")
     test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+
+    # exclude values that were imputed with the config reference value
+    train = mask_imputed_values(train)
+    test = mask_imputed_values(test)
     
     train['split'] = 'Train'
     test['split'] = 'Evaluation'
@@ -160,6 +164,34 @@ def get_table_1():
 
     return
 
+def mask_imputed_values(df):
+    """Set values that were imputed with a reference value back to NaN."""
+
+    key = ['person_id', 'visit_start_datetime']
+
+    mask = pd.read_csv(ROOT + 'data/intermediate/imputed_mask.csv')
+    df = df.copy()
+
+    # make sure the datetime key has the same dtype on both sides
+    df['visit_start_datetime'] = pd.to_datetime(df['visit_start_datetime'], errors='coerce')
+    mask['visit_start_datetime'] = pd.to_datetime(mask['visit_start_datetime'], errors='coerce')
+    mask = mask.drop_duplicates(subset=key)
+
+    # left merge keeps the row order of df; realign the index for boolean indexing
+    aligned = df[key].merge(mask, how='left', on=key)
+    aligned.index = df.index
+
+    imputed_cols = [c for c in mask.columns if c not in key and c in df.columns]
+    for col in imputed_cols:
+        df.loc[aligned[col].eq(True), col] = np.nan
+
+    # aado2 is derived from fio2, paco2 and pao2, so it is not a real value
+    # if any of its inputs were imputed
+    inputs = [c for c in ['fio2', 'paco2', 'pao2'] if c in imputed_cols]
+    if 'aado2' in df.columns and inputs:
+        df.loc[aligned[inputs].eq(True).any(axis=1), 'aado2'] = np.nan
+
+    return df
 
 def impute(X_train, X_test, X_test_cabg=None, X_test_noncabg=None):
 

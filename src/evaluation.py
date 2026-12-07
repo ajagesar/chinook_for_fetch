@@ -172,7 +172,7 @@ def get_metrics(X_test, y_test, eval_label):
     
     # evaluate recalibrated models
     dict_of_results['apacheiv_recal'] = evaluate_apacheiv_recalibrated(eval_label)
-    dict_of_results['xgb_recal'] = evaluate_xgb_recalibrated(eval_label)
+    dict_of_results['xgb_recal'] = evaluate_xgb_recalibrated(X_test, y_test)
 
     # export list for results table
     ## convert to serializable format (np.floats are not serializable, native python floats are)
@@ -299,7 +299,7 @@ def evaluate_xgb_recalibrated(X_test, y_test):
     )
     xgb_recalibrated = LogisticRegression(penalty=None, max_iter=10000)
     xgb_recalibrated.fit(logit_cal, y_cal)
-    
+
     return evaluate_subset(y_eval, xgb_recalibrated.predict_proba(logit_eval)[:, 1])
 
 # def evaluate_xgb_recalibrated(eval_label):

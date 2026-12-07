@@ -582,36 +582,24 @@ def get_missing_statistics(df):
 
     return
 
-
 def impute_with_normal_values(df):
-    
+
     # drop 'Unnamed: 0' column
-    df = df.drop(columns=df.columns[0], axis=1) 
-
-    # change underscore to space
-    # df.columns = df.columns.str.replace('_',' ')
-
-    # # rename columns
-    # rename_dict = {
-    #     'gender concept id':'gender',
-    #     'visit start datetime':'admission date',
-    #     'visit end datetime':'discharge date',
-    #     'in icu death':'in ICU mortality'
-    # }
-
-    # df = df.rename(columns=rename_dict)
+    df = df.drop(columns=df.columns[0], axis=1)
 
     features = config['features']
+    key = ['person_id', 'visit_start_datetime']
+
+    # keep track of which cells are imputed (True = imputed with reference value)
+    imputed_mask = df[key].copy()
 
     # apply this imputation if configured as such
     if config['assume_normal_values_for_nan'] is True:
-        
+
         for feature_type, feature in features.items():
 
             if feature_type == 'static':
-                
                 # imputation code for static features, currently not needed
-                
                 pass
 
             # loop through settings of dynamic features
@@ -626,9 +614,60 @@ def impute_with_normal_values(df):
 
                         # fill in dataframe if column exists in dataframe
                         if feature_name in df.columns:
+                            imputed_mask[feature_name] = df[feature_name].isna()
                             df[feature_name] = df[feature_name].fillna(ref_value)
 
+    # save mask so that table 1 can exclude imputed values
+    imputed_mask.to_csv(ROOT + 'data/intermediate/imputed_mask.csv', index=False)
+
     return df
+
+# def impute_with_normal_values(df):
+    
+#     # drop 'Unnamed: 0' column
+#     df = df.drop(columns=df.columns[0], axis=1) 
+
+#     # change underscore to space
+#     # df.columns = df.columns.str.replace('_',' ')
+
+#     # # rename columns
+#     # rename_dict = {
+#     #     'gender concept id':'gender',
+#     #     'visit start datetime':'admission date',
+#     #     'visit end datetime':'discharge date',
+#     #     'in icu death':'in ICU mortality'
+#     # }
+
+#     # df = df.rename(columns=rename_dict)
+
+#     features = config['features']
+
+#     # apply this imputation if configured as such
+#     if config['assume_normal_values_for_nan'] is True:
+        
+#         for feature_type, feature in features.items():
+
+#             if feature_type == 'static':
+                
+#                 # imputation code for static features, currently not needed
+                
+#                 pass
+
+#             # loop through settings of dynamic features
+#             if feature_type == 'dynamic':
+
+#                 for feature_name, feature_config in feature.items():
+
+#                     # fill missing values with reference value if it is configured as such
+#                     if type(feature_config['ref_value']) == int or type(feature_config['ref_value']) == float:
+
+#                         ref_value = feature_config['ref_value']
+
+#                         # fill in dataframe if column exists in dataframe
+#                         if feature_name in df.columns:
+#                             df[feature_name] = df[feature_name].fillna(ref_value)
+
+#     return df
 
 
 def calculate_derivations(df):

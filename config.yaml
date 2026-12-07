@@ -755,7 +755,7 @@ features: # todo: use this list to extract features
         - 3012888 # Diastolic blood pressure
       ref_value: 60
       ref_value_apache: null
-      min_max_cutoff: [0, 150]
+      min_max_cutoff: [15, 150]
       distribution: normal
       processed: False
     glucose:
@@ -901,7 +901,7 @@ features: # todo: use this list to extract features
         - 3027598 # Mean blood pressure
       ref_value: 90
       ref_value_apache: 90
-      min_max_cutoff: [0, 200]
+      min_max_cutoff: [30, 200]
       distribution: normal
       processed: True
     arf: # to be extracted from NICE data set
@@ -985,7 +985,7 @@ features: # todo: use this list to extract features
         - 3004249 # Systolic blood pressure
       ref_value: 120
       ref_value_apache: null
-      min_max_cutoff: [0, 250]
+      min_max_cutoff: [40, 300]
       distribution: normal
       processed: True
     temperature:
@@ -1011,7 +1011,7 @@ features: # todo: use this list to extract features
         - 2000000606 # Groin temperature
       ref_value: 37
       ref_value_apache: 37
-      min_max_cutoff: [15, 50]
+      min_max_cutoff: [25, 50]
       processed: True
     thrombocytes:
       extract: True
