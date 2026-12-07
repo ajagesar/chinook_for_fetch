@@ -164,17 +164,15 @@ def get_table_1():
 
     return
 
+
 def mask_imputed_values(df):
     """Set values that were imputed with a reference value back to NaN."""
 
-    key = ['person_id', 'visit_start_datetime']
+    key = ['person_id', 'visit_occurrence_id']
 
     mask = pd.read_csv(ROOT + 'data/intermediate/imputed_mask.csv')
     df = df.copy()
 
-    # make sure the datetime key has the same dtype on both sides
-    df['visit_start_datetime'] = pd.to_datetime(df['visit_start_datetime'], errors='coerce')
-    mask['visit_start_datetime'] = pd.to_datetime(mask['visit_start_datetime'], errors='coerce')
     mask = mask.drop_duplicates(subset=key)
 
     # left merge keeps the row order of df; realign the index for boolean indexing

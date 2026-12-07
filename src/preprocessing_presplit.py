@@ -588,7 +588,7 @@ def impute_with_normal_values(df):
     df = df.drop(columns=df.columns[0], axis=1)
 
     features = config['features']
-    key = ['person_id', 'visit_start_datetime']
+    key = ['person_id', 'visit_occurrence_id']
 
     # keep track of which cells are imputed (True = imputed with reference value)
     imputed_mask = df[key].copy()
