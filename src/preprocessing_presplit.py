@@ -190,12 +190,21 @@ def clean_urine_output(measurements, variable_name='urine_output',
     df = df.dropna(subset=["measurement_datetime", "visit_start_datetime"])
     df = df.sort_values(grp + ["measurement_datetime"])
 
-    # Hours since previous measurement within the visit
+    # Hours since previous measurement; for the first one, since visit start
+    previous_time = (
+        df.groupby(grp)["measurement_datetime"]
+        .shift()
+        .fillna(df["visit_start_datetime"])
+    )
     df["interval_h"] = (
-        df.groupby(grp)["measurement_datetime"].diff().dt.total_seconds() / 3600
+        (df["measurement_datetime"] - previous_time).dt.total_seconds() / 3600
     )
 
-    # Average = total volume / total time over valid intervals
+    # Remove implausible urine output values (<0) and missing/non-numeric ones.
+    # Done after computing intervals, so each removed volume takes its time with it.
+    df = df[df[value] >= 0]
+
+    # Average = total volume / total time over valid (positive) intervals
     valid = df[df["interval_h"] > 0]
     avg = (
         valid.groupby(grp)
