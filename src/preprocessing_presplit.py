@@ -176,7 +176,8 @@ def convert_to_mmhg(measurements, variable_name, value):
 
 
 def clean_urine_output(measurements, variable_name='urine_output',
-                       value='value_as_number', output_name='urine_output'):
+                       value='value_as_number', output_name='urine_output',
+                       window_h=24):
     grp = ["person_id", "visit_start_datetime"]
 
     mask = measurements["variable_name"] == variable_name
@@ -188,39 +189,46 @@ def clean_urine_output(measurements, variable_name='urine_output',
     df["visit_start_datetime"] = pd.to_datetime(df["visit_start_datetime"], errors="coerce")
     df[value] = pd.to_numeric(df[value], errors="coerce")
     df = df.dropna(subset=["measurement_datetime", "visit_start_datetime"])
-    df = df.sort_values(grp + ["measurement_datetime"])
 
-    # Hours since previous measurement; for the first one, since visit start
+    # Keep only measurements in the first 24 h after visit start
+    window_end = df["visit_start_datetime"] + pd.Timedelta(hours=window_h)
+    df = df[(df["measurement_datetime"] > df["visit_start_datetime"])
+            & (df["measurement_datetime"] <= window_end)].copy()
+
+    # Negative values become missing
+    df[value] = df[value].where(df[value] >= 0)
+    df["_idx"] = df.index
+
+    # One row per timestamp: add volumes recorded at the same time
+    times = (
+        df.groupby(grp + ["measurement_datetime"], as_index=False)
+        .agg(volume=(value, lambda s: s.sum(min_count=1)), _idx=("_idx", "last"))
+    )
+
+    # Hours since previous timestamp; for the first one, since visit start
     previous_time = (
-        df.groupby(grp)["measurement_datetime"]
+        times.groupby(grp)["measurement_datetime"]
         .shift()
-        .fillna(df["visit_start_datetime"])
+        .fillna(times["visit_start_datetime"])
     )
-    df["interval_h"] = (
-        (df["measurement_datetime"] - previous_time).dt.total_seconds() / 3600
-    )
-
-    # Remove implausible urine output values (<0) and missing/non-numeric ones.
-    # Done after computing intervals, so each removed volume takes its time with it.
-    df = df[df[value] >= 0]
-
-    # Average = total volume / total time over valid (positive) intervals
-    valid = df[df["interval_h"] > 0]
-    avg = (
-        valid.groupby(grp)
-        .agg(total_volume=(value, "sum"), total_hours=("interval_h", "sum"))
-        .assign(avg_ml_per_hour=lambda x: x["total_volume"] / x["total_hours"])["avg_ml_per_hour"]
+    times["interval_h"] = (
+        (times["measurement_datetime"] - previous_time).dt.total_seconds() / 3600
     )
 
-    # One representative row per group: the last measurement of the visit
-    last = df.groupby(grp).tail(1)
-    last = last.assign(
-        _avg=avg.reindex(pd.MultiIndex.from_frame(last[grp])).to_numpy()
-    ).dropna(subset=["_avg"])
+    # Drop timestamps without a valid volume (their time is dropped too)
+    times = times.dropna(subset=["volume"])
 
-    # Take the original (unconverted) row so dtypes/format match the input
-    new_rows = measurements.loc[last.index].copy()
-    new_rows[value] = last["_avg"]
+    # Total volume / total covered hours
+    result = times.groupby(grp).agg(
+        total_volume=("volume", "sum"),
+        total_hours=("interval_h", "sum"),
+        _idx=("_idx", "last"),
+    )
+    avg = result["total_volume"] / result["total_hours"]
+
+    # Take the original row of the last used measurement in the window
+    new_rows = measurements.loc[result["_idx"]].copy()
+    new_rows[value] = avg.to_numpy()
     new_rows["variable_name"] = output_name
 
     return pd.concat([others, new_rows]).sort_index()
