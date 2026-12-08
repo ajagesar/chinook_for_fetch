@@ -40,7 +40,7 @@ pipeline:
   preprocessing_presplit: true
   splitting: true
   preprocessing_postsplit: true
-  hyperparameter_tuning: true
+  hyperparameter_tuning: false
   modeling: true
   evaluation: true
   incremental_training: true
