@@ -435,8 +435,12 @@ def get_most_deviating_values_non_apache(measurements):
 
 def pivot_measurements(measurements):
 
+    # reset index
+    measurements = measurements.reset_index()
+
     # drop unnecessary column
-    measurements = measurements.reset_index().drop(columns='Unnamed: 0')
+    if config['icudata_version'] == "icudata_0_2_0":
+        measurements = measurements.drop(columns='Unnamed: 0')
     
     # pivot and reset index for flattening of dataframe
     measurements_pivoted = measurements.pivot(index='index', columns='variable_name', values=['value_as_number']).reset_index()
