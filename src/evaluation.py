@@ -287,7 +287,7 @@ def evaluate_apacheiv_recalibrated(eval_label):
 
 
 def evaluate_xgb_recalibrated(X_test, y_test):
-    filename = config['model_algorithms']['xgb']['filename']
+    filename = config['model_algorithms']['xgb_unimputed']['filename']
     with open(ROOT + f'data/final/models/{filename}', 'rb') as file:
         model = pickle.load(file)
 
