@@ -56,18 +56,11 @@ incremental_training:
   - Catharina Ziekenhuis Eindhoven
   - Radboudumc
   - Franciscus Gasthuis
+  - Frisius Medisch Centrum
   - OLVG
   - Vrije Universiteit Medisch Centrum
   - Amsterdams Medisch Centrum
-  # - Amsterdam UMC
-  - no source recorded
-    # - umcu_metavision
-    # - mcl_epic
-    # - radboud_epic
-    # - olvg_metavision
-    # - vumc_metavision
-    # - amc_metavision
-    # - aumc_epic
+  - Amsterdam UMC
 
 splitting_method:
   sklearn: false
