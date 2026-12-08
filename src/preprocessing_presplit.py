@@ -99,7 +99,12 @@ def load_data():
     height = pd.read_csv(ROOT + 'data/raw/height.csv')
     weight = pd.read_csv(ROOT + 'data/raw/weight.csv')
     # ventilated = pd.read_csv(ROOT + 'data/raw/ventilated.csv')
-    measurements = pd.read_csv(ROOT + 'data/raw/measurements.csv')
+
+    if config['icudata_version'] == "icudata_0_2_0":
+        measurements = pd.read_csv(ROOT + 'data/raw/measurements.csv')
+
+    elif config['icudata_version'] == "icudata_0_3_0":
+        measurements = pd.read_parquet(ROOT + 'data/raw/measurements.parquet')
 
     return admissions, mortality, height, weight, measurements
 
