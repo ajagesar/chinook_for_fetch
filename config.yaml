@@ -10,10 +10,12 @@ data:
   olvg: "/home/olof.sigling@mydre.org/output/olvg/metavision/duckdb/omop_db.duckdb"
   rumc: "/home/olof.sigling@mydre.org/output/radboud/epic/duckdb/omop_db.duckdb"
   umcu: "/home/olof.sigling@mydre.org/output/umcu/metavision/duckdb/omop_db.duckdb"
-  icudata_0_1_0: "/home/ICUdata/ICUdata_0_1_0.duckdb"
-  icudata_0_2_0: "/home/ICUdata/ICUdata_0_2_0.duckdb"
-  # icudata_0_3_0: "/home/ICUdata/ICUdata_0_3_0.duckdb"
+  icudata_0_1_0_path: "/home/ICUdata/ICUdata_0_1_0.duckdb"
+  icudata_0_2_0_path: "/home/ICUdata/ICUdata_0_2_0.duckdb"
+  icudata_0_3_0_path: "/home/ICUdata/ICUdata_0_3_0.duckdb"
   # pm to add aumcdb_v2 with gbq access
+
+icudata_version: icudata_0_3_0
 
 drop_ctc: false
 stratified_split: false # todo: implement
@@ -1096,9 +1098,10 @@ features: # todo: use this list to extract features
         # - 151  # 
         # - 140   # 
         - 3014315 # Urine output
-        - 21491173 # Urine output measured by nephrostomy
-        - 2000000372 # fluid output - urine splint drain right
-        - 2000000373 # fluid output - urine splint drain left
+        - 3036603 # Volume of Urine
+        # - 21491173 # Urine output measured by nephrostomy
+        # - 2000000372 # fluid output - urine splint drain right
+        # - 2000000373 # fluid output - urine splint drain left
       ref_value: null
       ref_value_apache: null
       min_max_cutoff: [0, 1000]

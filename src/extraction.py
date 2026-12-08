@@ -14,7 +14,14 @@ from debug import check_raw_tables
 
 def main():
 
-    conn = database_connect(path_to_duck_db=config['data']['icudata_0_2_0'])
+    # get right icudata version; path specified in config file
+    if config['icudata_version'] == "icudata_0_3_0":
+        icudata_path = config['data']['icudata_0_3_0_path']
+
+    elif config['icudata_version'] == "icudata_0_2_0":
+        icudata_path = config['data']['icudata_0_2_0_path']
+
+    conn = database_connect(path_to_duck_db=icudata_path)
 
     ### debug start ###
     # check_raw_tables(conn)
@@ -430,9 +437,26 @@ def get_measurements(conn, features, extraction_window):
 
     print("extracting measurements")
     measurements = pd.read_sql(sql=measurements_query, con=conn)
-    measurements.to_csv(ROOT + '/data/raw/measurements.csv')
+
+    # version 0_2_0 is small enough for saving, 0_3_0 needs extra compression
+    if config['icudata_version'] == "icudata_0_2_0":
+        measurements.to_csv(ROOT + '/data/raw/measurements.csv')
+    elif config['icudata_version'] == "icudata_0_3_0":
+        # convert on a copy, so the returned dataframe keeps its original dtypes
+        measurements.astype({
+            "variable_name": "category",
+            "value_as_number": "float32",
+        }).to_parquet(
+            ROOT + '/data/raw/measurements.parquet',
+            engine="pyarrow",
+            compression="zstd",
+            index=False,
+        )
+    else:
+        raise ValueError(f"unknown icudata_version: {config['icudata_version']}")
+
     print("")
-    print("measurements csv has been saved")
+    print("measurements file has been saved")
     print("")
     return measurements
 
