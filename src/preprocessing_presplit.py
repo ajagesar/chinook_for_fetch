@@ -292,8 +292,8 @@ def cleanup_measurements(measurements, variable_name='variable_name', value='val
 
     ## pao2: convert kpa to mmHg
     min_o2, max_o2 = features['dynamic']['pao2']['min_max_cutoff']
-    lower_cutoff_o2_kpa = min_o2 * 7.50062
-    upper_cutoff_o2_kpa = max_o2 * 7.50062
+    lower_cutoff_o2_kpa = min_o2 / 7.50062
+    upper_cutoff_o2_kpa = max_o2 / 7.50062
 
     mask = (
         (var == "pao2")
@@ -302,8 +302,18 @@ def cleanup_measurements(measurements, variable_name='variable_name', value='val
     )
     measurements.loc[mask, value] = measurements.loc[mask, value] * 7.50062
 
-    ## TODO split blood pressure to diastolic and systolic when combined in one variable
-    
+    ## paco2: convert kpa to mmhg
+    min_co2, max_co2 = features['dynamic']['paco2']['min_max_cutoff']
+    lower_cutoff_co2_kpa = min_co2 / 7.50062
+    upper_cutoff_co2_kpa = max_co2 / 7.50062
+
+    mask = (
+        (var == "paco2")
+        & (measurements[value] > lower_cutoff_co2_kpa)
+        & (measurements[value] < upper_cutoff_co2_kpa)
+    )
+
+    measurements.loc[mask, value] = measurements.loc[mask, value] * 7.50062   
 
     # loop over all features and drop values as specified in 'min_max_cutoff'
     for feature_type, feature in features.items(): # loops over dictionary and returns tuple
@@ -638,9 +648,13 @@ def impute_with_normal_values(df):
 
                         ref_value = feature_config['ref_value']
 
-                        # fill in dataframe if column exists in dataframe
                         if feature_name in df.columns:
-                            imputed_mask[feature_name] = df[feature_name].isna()
+                            # if True, reference-filled values count in table 1, so don't flag them
+                            if feature_config.get('include_ref_filling_in_table1', False):
+                                imputed_mask[feature_name] = False
+                            else:
+                                imputed_mask[feature_name] = df[feature_name].isna()
+
                             df[feature_name] = df[feature_name].fillna(ref_value)
 
     # save mask so that table 1 can exclude imputed values
