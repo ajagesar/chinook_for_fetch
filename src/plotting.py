@@ -173,7 +173,7 @@ def plot_incremental_performance(anonymize=False):
              legend_loc='best', ref=None, ybottom=None),
         dict(col='ece',         ylabel='ECE',         title='Expected Calibration Error (lower = better)',
              legend_loc='best', ref=None, ybottom=0),
-        dict(col='mce',         ylabel='MCE',         title='Maximum Calibration Error (lower = better; noisy for sparse bins)',
+        dict(col='mce',         ylabel='MCE',         title='Maximum Calibration Error (lower = better)',
              legend_loc='best', ref=None, ybottom=0),
     ]
 

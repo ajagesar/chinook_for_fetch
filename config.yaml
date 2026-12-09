@@ -705,7 +705,7 @@ features: # todo: use this list to extract features
       ref_value_apache: null
       min_max_cutoff: [0, 500]
       distribution: right-skew
-      processed: False
+      processed: True
     chloride:
       extract: True
       apache: false
@@ -752,7 +752,7 @@ features: # todo: use this list to extract features
       ref_value_apache: null
       min_max_cutoff: [15, 150]
       distribution: normal
-      processed: False
+      processed: True
     glucose:
       extract: True
       apache: True
@@ -1196,7 +1196,7 @@ features: # todo: use this list to extract features
       ref_value: null
       ref_value_apache: null
       min_max_cutoff: null
-      processed: false
+      processed: True
     fio2:
       extract: True
       apache: True
