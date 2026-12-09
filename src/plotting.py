@@ -158,7 +158,7 @@ def plot_incremental_performance():
 
     # --- figure --- #
     fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
-    fig.suptitle('Model Performance vs. Incrementally Added Data Sources',
+    fig.suptitle('Model performance with incrementally added data sources',
                  fontsize=14, fontweight='bold', y=0.98)
 
     # ---- helper: draw vertical step lines + top labels on one axis ---- #
