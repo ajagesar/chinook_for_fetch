@@ -25,8 +25,9 @@ def main():
             plot_precision_recall(eval_results[model], model, eval_label)
             plot_calibration(eval_results[model], model, eval_label)
 
-    # --- incremental training performance plot --- #
+     # --- incremental training performance plots --- #
     plot_incremental_performance()
+    plot_incremental_performance(anonymize=True)
 
     return
 
@@ -92,20 +93,18 @@ def plot_calibration(model_results, model, eval_label):
 # Incremental training performance chart
 # ===========================================================================
 
-def plot_incremental_performance():
-    """Read incremental_results.yaml and produce a two-panel figure:
+def plot_incremental_performance(anonymize=False):
+    """Read incremental_results.yaml and produce a four-panel figure:
 
-        Top    — AUC per model as training data grows
-        Bottom — Brier score per model (lower = better)
+        AUC, Brier score, ECE, MCE per model as training data grows.
 
-    X-axis is training-set size (continuous).  A vertical dashed line marks
-    each step boundary and is labelled with only the origin that was *added*
-    at that step — no text overlap regardless of how many origins there are.
+    X-axis is training-set size.  Vertical dashed lines mark each step and are
+    labelled (on the top panel only) with the origin that was added.
     """
 
     results_path = ROOT + 'data/final/incremental_results.yaml'
     with open(results_path, 'r') as f:
-        incremental_results = yaml.safe_load(f)          # {model: [{step…}]}
+        incremental_results = yaml.safe_load(f)
 
     if not incremental_results:
         print("incremental_results.yaml is empty — skipping plot.")
@@ -116,102 +115,113 @@ def plot_incremental_performance():
     for model_label, steps in incremental_results.items():
         for step in steps:
             rows.append({
-                'model':             model_label,
-                'step_idx':          step['step_idx'],
-                'origins_included':  step['origins_included'],
-                'n_train':           step['n_train'],
-                'auc':               step['auc'],
-                'f1':                step['f1'],
-                'brier_score':       step['brier_score'],
+                'model':            model_label,
+                'step_idx':         step['step_idx'],
+                'origins_included': step['origins_included'],
+                'n_train':          step['n_train'],
+                'auc':              step['auc'],
+                'f1':               step['f1'],
+                'brier_score':      step['brier_score'],
+                # .get so older yaml files without calibration metrics still load
+                'ece':              step.get('ece', np.nan),
+                'mce':              step.get('mce', np.nan),
             })
 
     df = pd.DataFrame(rows).sort_values(['model', 'step_idx'])
 
     # --- step metadata (one row per step, shared across models) --- #
-    ref_model  = df['model'].iloc[0]
-    step_info  = (df[df['model'] == ref_model]
-                  .drop_duplicates('step_idx')
-                  .sort_values('step_idx')
-                  .reset_index(drop=True))
+    ref_model = df['model'].iloc[0]
+    step_info = (df[df['model'] == ref_model]
+                 .drop_duplicates('step_idx')
+                 .sort_values('step_idx')
+                 .reset_index(drop=True))
 
-    # Derive "origin added at this step" by diffing the origins_included lists.
-    # Step 0 added everything in its list (the first origin); every later step
-    # added exactly one new origin.
     added_at_step = []
     for i, row in step_info.iterrows():
         if i == 0:
-            # first step: the single origin that starts the sequence
             added_at_step.append(row['origins_included'][0])
         else:
             prev = set(step_info.loc[i - 1, 'origins_included'])
             curr = set(row['origins_included'])
-            new  = curr - prev
+            new = curr - prev
             added_at_step.append(new.pop() if new else '?')
-    step_info['added'] = added_at_step
+    
+    if anonymize:
+        # Hospital N = the N-th origin added (step order), so the numbering
+        # follows origin_order from the config (or largest-first by default).
+        step_info['added'] = [f"Hospital {i}" for i in range(len(added_at_step))]
+
+        # Key for de-anonymizing later. Keep this file private.
+        key_path = ROOT + 'data/final/hospital_anonymization_key.yaml'
+        with open(key_path, 'w') as f:
+            yaml.safe_dump({f"Hospital {i}": str(o) for i, o in enumerate(added_at_step)}, f)
+    else:
+        step_info['added'] = added_at_step
 
     # --- colour / marker maps --- #
     models     = df['model'].unique()
-    cmap       = plt.cm.get_cmap('tab10', len(models))
+    cmap       = plt.get_cmap('tab10', len(models))
     colors     = {m: cmap(i) for i, m in enumerate(models)}
     markers    = ['o', 's', '^', 'D', 'v', 'P', 'X', '*']
     marker_map = {m: markers[i % len(markers)] for i, m in enumerate(models)}
 
-    # --- figure --- #
-    fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
-    fig.suptitle('Model performance with incrementally added data sources',
-                 fontsize=14, fontweight='bold', y=0.98)
+    # --- panel definitions --- #
+    panels = [
+        dict(col='auc',         ylabel='AUC',         title='AUC (higher = better)',
+             legend_loc='lower right', ref=0.5, ybottom=0.4),
+        dict(col='brier_score', ylabel='Brier Score', title='Brier Score (lower = better)',
+             legend_loc='best', ref=None, ybottom=None),
+        dict(col='ece',         ylabel='ECE',         title='Expected Calibration Error (lower = better)',
+             legend_loc='best', ref=None, ybottom=0),
+        dict(col='mce',         ylabel='MCE',         title='Maximum Calibration Error (lower = better; noisy for sparse bins)',
+             legend_loc='best', ref=None, ybottom=0),
+    ]
 
-    # ---- helper: draw vertical step lines + top labels on one axis ---- #
+    fig, axes = plt.subplots(len(panels), 1, figsize=(12, 15), sharex=True)
+    fig.suptitle('Model Performance vs. Incrementally Added Data Sources',
+                 fontsize=14, fontweight='bold', y=0.985)
+
     def draw_step_lines(ax, label_on_top=False):
         for _, row in step_info.iterrows():
             ax.axvline(row['n_train'], color='#aaaaaa', linestyle='--',
                        linewidth=0.9, zorder=0)
             if label_on_top:
-                # place the "added" label at the very top of the axes,
-                # rotated so it never overlaps its neighbour
                 ax.text(row['n_train'], ax.get_ylim()[1],
                         f"+ {row['added']}",
                         fontsize=7.5, color='#555555',
                         ha='center', va='bottom', rotation=30)
 
-    # ---- Top panel: AUC ---- #
-    ax = axes[0]
-    for model in models:
-        sub = df[df['model'] == model].sort_values('step_idx')
-        ax.plot(sub['n_train'], sub['auc'],
-                marker=marker_map[model], color=colors[model],
-                label=model, linewidth=2, markersize=7, zorder=1)
+    for p_idx, (ax, p) in enumerate(zip(axes, panels)):
+        for model in models:
+            sub = df[df['model'] == model].sort_values('step_idx')
+            ax.plot(sub['n_train'], sub[p['col']],
+                    marker=marker_map[model], color=colors[model],
+                    label=model, linewidth=2, markersize=7, zorder=1)
 
-    ax.axhline(0.5, color='grey', linestyle=':', linewidth=1, label='Random (0.5)')
-    ax.set_ylabel('AUC', fontsize=12)
-    ax.set_ylim(bottom=0.4)
-    ax.legend(loc='lower right', fontsize=9, framealpha=0.9)
-    ax.grid(axis='y', linestyle=':', alpha=0.4)
-    ax.set_title('AUC (higher = better)', fontsize=11, pad=8)
+        if p['ref'] is not None:
+            ax.axhline(p['ref'], color='grey', linestyle=':', linewidth=1,
+                       label=f"Random ({p['ref']})")
+        if p['ybottom'] is not None:
+            ax.set_ylim(bottom=p['ybottom'])
 
-    # draw lines first, then nudge ylim up slightly so the rotated labels
-    # have breathing room above the plot area
-    draw_step_lines(ax, label_on_top=True)
-    ylo, yhi = ax.get_ylim()
-    ax.set_ylim(ylo, yhi + (yhi - ylo) * 0.12)   # 12 % extra headroom for labels
+        ax.set_ylabel(p['ylabel'], fontsize=12)
+        ax.legend(loc=p['legend_loc'], fontsize=9, framealpha=0.9)
+        ax.grid(axis='y', linestyle=':', alpha=0.4)
+        ax.set_title(p['title'], fontsize=11, pad=8)
 
-    # ---- Bottom panel: Brier score ---- #
-    ax = axes[1]
-    for model in models:
-        sub = df[df['model'] == model].sort_values('step_idx')
-        ax.plot(sub['n_train'], sub['brier_score'],
-                marker=marker_map[model], color=colors[model],
-                label=model, linewidth=2, markersize=7, zorder=1)
+        if p_idx == 0:
+            # step labels only on the top panel, with headroom above the data
+            draw_step_lines(ax, label_on_top=True)
+            ylo, yhi = ax.get_ylim()
+            ax.set_ylim(ylo, yhi + (yhi - ylo) * 0.12)
+        else:
+            draw_step_lines(ax, label_on_top=False)
 
-    ax.set_ylabel('Brier Score', fontsize=12)
-    ax.set_xlabel('Training set size', fontsize=12)
-    ax.legend(loc='best', fontsize=9, framealpha=0.9)
-    ax.grid(axis='y', linestyle=':', alpha=0.4)
-    ax.set_title('Brier Score (lower = better)', fontsize=11, pad=8)
-    draw_step_lines(ax, label_on_top=False)   # lines only, no labels here
+    axes[-1].set_xlabel('Training set size', fontsize=12)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
-    out = ROOT + 'data/final/plots/incremental_performance.png'
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    suffix = '_anonymized' if anonymize else ''
+    out = ROOT + f'data/final/plots/incremental_performance{suffix}.png'
     fig.savefig(out, dpi=150)
     plt.close(fig)
 

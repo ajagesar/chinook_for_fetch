@@ -528,15 +528,39 @@ def _evaluate_nn(model, X_test, y_test):
     y_pred       = model.predict(X_tensor)
     return _compute_metrics(y_test, y_pred_proba, y_pred)
 
+def _calibration_errors(y_true, y_prob, n_bins=10):
+    """ECE and MCE using the same equal-width binning as modeling.evaluate_subset."""
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+    bounds = np.linspace(0, 1, n_bins + 1)
+    n_total = len(y_true)
+
+    ece, mce, mce_bin_count = 0.0, 0.0, 0
+    for i in range(n_bins):
+        if i == n_bins - 1:
+            mask = (y_prob >= bounds[i]) & (y_prob <= bounds[i + 1])
+        else:
+            mask = (y_prob >= bounds[i]) & (y_prob < bounds[i + 1])
+        count = int(mask.sum())
+        if count == 0:
+            continue
+        err = abs(y_true[mask].mean() - y_prob[mask].mean())
+        ece += (count / n_total) * err
+        if err > mce:
+            mce, mce_bin_count = err, count
+    return float(ece), float(mce), int(mce_bin_count)
 
 def _compute_metrics(y_test, y_pred_proba, y_pred):
     fpr, tpr, _ = roc_curve(y_test, y_pred_proba)
+    ece, mce, mce_bin_count = _calibration_errors(y_test, y_pred_proba)
     return {
-        'auc':         float(auc(fpr, tpr)),
-        'f1':          float(f1_score(y_test, y_pred)),
-        'brier_score': float(brier_score_loss(y_test, y_pred_proba)),
+        'auc':           float(auc(fpr, tpr)),
+        'f1':            float(f1_score(y_test, y_pred)),
+        'brier_score':   float(brier_score_loss(y_test, y_pred_proba)),
+        'ece':           ece,
+        'mce':           mce,
+        'mce_bin_count': mce_bin_count,   # sample size behind the MCE (it's noisy when small)
     }
-
 
 # ===========================================================================
 # Tiny utility
