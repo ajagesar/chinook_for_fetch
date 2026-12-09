@@ -60,7 +60,7 @@ incremental_training:
   - OLVG
   - Vrije Universiteit Medisch Centrum
   - Amsterdams Medisch Centrum
-  - Amsterdam UMC
+  # - Amsterdam UMC --> test set; not to include for incremental training
 
 splitting_method:
   sklearn: false
