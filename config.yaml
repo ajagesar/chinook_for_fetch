@@ -623,7 +623,7 @@ features: # todo: use this list to extract features
       ref_value: null
       ref_value_apache: null
       min_max_cutoff: null
-      processed: True
+      processed: False
     albumin:
       extract: true
       apache: True
@@ -1246,10 +1246,10 @@ features: # todo: use this list to extract features
       processed: False
   dummy:
     admission_origin_or_pacu:
-      processed: true
+      processed: false
     admission_origin_transfer:
-      processed: true
+      processed: false
     admission_origin_floor:
-      processed: true
+      processed: false
     admission_origin_ctc:
-      processed: true
+      processed: false
