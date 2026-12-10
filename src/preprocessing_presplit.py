@@ -4,6 +4,7 @@ from utils.apache_iv_mort_calc import calculate_apache_mort_score
 import numpy as np
 import matplotlib.pyplot as plt
 import yaml
+import os
 
 from debug import check_measurements_presplit
 
@@ -135,9 +136,32 @@ def preprocess_admissions(admissions):
     admissions['admission_origin_floor'] = (admissions['admission_origin'] == 'floor').astype(int)
     admissions['admission_origin_ctc'] = (admissions['admission_origin'] == 'ctc').astype(int)
 
-    # # get ctc_floor
-    # admissions['ctc'] = 0
-    # admissions.loc[admissions['admission_origin']=='ctc_floor', 'ctc'] = 1
+    ### debug code ###
+    ohe_cols = [
+        'admission_origin_or_pacu',
+        'admission_origin_transfer',
+        'admission_origin_floor',
+        'admission_origin_ctc'
+    ]
+
+    unmapped_origins = admissions.loc[
+        admissions[ohe_cols].sum(axis=1) == 0,
+        'admitted_from_source_value'
+    ].unique()
+
+    # Convert to native Python list and replace NaN with None (null in YAML)
+    unmapped_list = [
+        None if pd.isna(val) else val.item() if hasattr(val, 'item') else val
+        for val in unmapped_origins
+    ]
+
+    output_path = os.path.join(ROOT, 'data', 'intermediate', 'admission_origin_unmapped.yaml')
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+
+    with open(output_path, 'w') as f:
+        yaml.safe_dump(unmapped_list, f, sort_keys=False)
+
+    ### debug code ###
 
     # drop admission_origin
     admissions = admissions.drop(columns=['admission_origin'])

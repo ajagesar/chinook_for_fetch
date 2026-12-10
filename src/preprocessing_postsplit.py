@@ -123,10 +123,10 @@ def get_table_1():
         # 'admitted_from_source_value', 
         'care_site_name', 
         'gender',
-        # 'admission_origin_or_pacu',
-        # 'admission_origin_transfer',
-        # 'admission_origin_floor',
-        # 'admission_origin_ctc',
+        'admission_origin_or_pacu',
+        'admission_origin_transfer',
+        'admission_origin_floor',
+        'admission_origin_ctc',
         'in_icu_death',
         'ventilated'
     ]
