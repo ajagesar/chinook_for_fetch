@@ -137,6 +137,7 @@ def preprocess_admissions(admissions):
     admissions['admission_origin_ctc'] = (admissions['admission_origin'] == 'ctc').astype(int)
 
     ### debug code ###
+    
     ohe_cols = [
         'admission_origin_or_pacu',
         'admission_origin_transfer',
@@ -144,22 +145,21 @@ def preprocess_admissions(admissions):
         'admission_origin_ctc'
     ]
 
-    unmapped_origins = admissions.loc[
+    unmapped_counts = admissions.loc[
         admissions[ohe_cols].sum(axis=1) == 0,
         'admitted_from_source_value'
-    ].unique()
+    ].value_counts(dropna=False)
 
-    # Convert to native Python list and replace NaN with None (null in YAML)
-    unmapped_list = [
-        None if pd.isna(val) else val.item() if hasattr(val, 'item') else val
-        for val in unmapped_origins
-    ]
+    unmapped_dict = {
+        (None if pd.isna(val) else (val.item() if hasattr(val, 'item') else val)): int(count)
+        for val, count in unmapped_counts.items()
+    }
 
     output_path = os.path.join(ROOT, 'data', 'intermediate', 'admission_origin_unmapped.yaml')
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
     with open(output_path, 'w') as f:
-        yaml.safe_dump(unmapped_list, f, sort_keys=False)
+        yaml.safe_dump(unmapped_dict, f, sort_keys=False)
 
     ### debug code ###
 

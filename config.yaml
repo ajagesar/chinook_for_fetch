@@ -269,6 +269,7 @@ features: # todo: use this list to extract features
           - MCLL VERPLEEGAFDELING J CARDIOCHIRURGIE
           - AMC CARDIOTHORACALE CHIRURGIE
         floor:
+          - Van andere afdeling
           - C-1 MEDIUM CARE VA
           - C1 C IC
           - C4 CARDIOLOGIE VA
