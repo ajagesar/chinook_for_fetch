@@ -1298,5 +1298,5 @@ features: # todo: use this list to extract features
       processed: true
     admission_origin_ctc:
       processed: true
-    admission_emergency_department:
+    admission_origin_emergency_department:
       processed: true
