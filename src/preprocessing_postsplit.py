@@ -127,6 +127,7 @@ def get_table_1():
         'admission_origin_transfer',
         'admission_origin_floor',
         'admission_origin_ctc',
+        'admission_origin_emergency_department',
         'in_icu_death',
         'ventilated'
     ]
