@@ -738,6 +738,8 @@ def impute_with_normal_values(df):
 
 def calculate_derivations(df):
     
+    df = df.copy()
+
     # calculate AaDO2, calculation if FiO2 and PaCO2 are present in data. Assumptions: Patm = 760 mmHg, PH2O = 47 mmHg. https://en.wikipedia.org/wiki/Alveolar%E2%80%93arterial_gradient
     if ('fio2' in df.columns) and ('paco2' in df.columns) and ('pao2' in df.columns):
         

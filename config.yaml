@@ -667,8 +667,8 @@ features: # todo: use this list to extract features
       ids: null
       ref_value: null
       ref_value_apache: null
-      min_max_cutoff: null
-      processed: False
+      min_max_cutoff: [0, 650]
+      processed: True
     albumin:
       extract: true
       apache: True
@@ -1288,7 +1288,7 @@ features: # todo: use this list to extract features
       ref_value_apache: null
       min_max_cutoff: [21, 100]
       include_ref_filling_in_table1: True
-      processed: False
+      processed: True
   dummy:
     admission_origin_or_pacu:
       processed: true
