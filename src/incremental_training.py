@@ -384,11 +384,11 @@ def train_and_evaluate_all(X_train_imp, X_train_raw_step, y_train,
     results = {}
     random_state = config.get('random_state', 42)
 
-    # ---- XGBoost (imputed) ---- #
-    if 'xgb' in hyperparams:
-        logger.info("    Training XGBoost …")
-        model = _train_xgb(X_train_imp, y_train, hyperparams['xgb'], random_state)
-        results['xgboost'] = _evaluate(model, X_test_imp, y_test)
+    # # ---- XGBoost (imputed) ---- #
+    # if 'xgb' in hyperparams:
+    #     logger.info("    Training XGBoost …")
+    #     model = _train_xgb(X_train_imp, y_train, hyperparams['xgb'], random_state)
+    #     results['xgboost'] = _evaluate(model, X_test_imp, y_test)
 
     # ---- XGBoost (unimputed — native missing support) ---- #
     if _model_enabled('xgb_unimputed'):

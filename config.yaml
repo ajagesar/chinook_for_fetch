@@ -49,7 +49,7 @@ pipeline:
 
 incremental_training:
   models:
-    xgb_unimputed: false
+    xgb_unimputed: true
   nan_origin_label: "no source recorded"
   origin_order:
   - UMC Utrecht
