@@ -79,10 +79,11 @@ def get_table_1():
         # 'admitted_from_source_value', 
         'care_site_name', 
         'gender',
-        # 'admission_origin_or_pacu',
-        # 'admission_origin_transfer',
-        # 'admission_origin_floor',
-        # 'admission_origin_ctc',
+        'admission_origin_or_pacu',
+        'admission_origin_transfer',
+        'admission_origin_floor',
+        'admission_origin_ctc',
+        'admission_origin_emergency_department',
         'in_icu_death',
         'height',
         'weight',
@@ -115,8 +116,8 @@ def get_table_1():
         'urea',
         'urine_output',
         'ventilated',
-        'wbc',
-        'aado2'
+        'wbc'
+        # 'aado2'
     ]
     
     categorical = [

@@ -288,6 +288,7 @@ def load_all_hyperparams():
     hp = {}
     param_files = {
         'xgb':        'xgb_params.yaml',
+        'xgb_unimputed': 'xgb_unimputed_params.yaml',
         'logreg':     'logreg_params.yaml',
         'knn':        'knn_params.yaml',
         'naivebayes': 'naivebayes_params.yaml',
@@ -408,7 +409,7 @@ def train_and_evaluate_all(X_train_imp, X_train_raw_step, y_train,
     # --- XGBoost (uses unimputed train set) --- #; simplified
     if _model_enabled('xgb_unimputed'):
         logger.info("    Training XGBoost (unimputed) …")
-        model = _train_xgb_unimputed(X_train_raw_step, y_train, random_state)
+        model = _train_xgb_unimputed(X_train_raw_step, y_train, hyperparams['xgb_unimputed'], random_state)
         results['xgboost_unimputed'] = _evaluate(model, X_train_raw_step, y_test)
 
     # ---- Logistic Regression ---- #
@@ -455,17 +456,27 @@ def _train_xgb(X_train, y_train, params, random_state):
     ).fit(X_train, y_train)
 
 
-def _train_xgb_unimputed(X_train, y_train, random_state):
+# def _train_xgb_unimputed(X_train, y_train, random_state):
+#     """Hardcoded params matching modeling.py's train_xgb_unimputed."""
+#     return xgb.XGBClassifier(
+#         base_score=0.5, booster='gbtree',
+#         colsample_bylevel=1, colsample_bynode=1, colsample_bytree=1,
+#         enable_categorical=False, gamma=0,
+#         learning_rate=0.1, max_delta_step=0, max_depth=2,
+#         min_child_weight=15, n_estimators=100, n_jobs=-1,
+#         num_parallel_tree=1, random_state=random_state,
+#         reg_alpha=0, reg_lambda=1, scale_pos_weight=1, subsample=1,
+#         tree_method='hist', verbosity=0,
+#     ).fit(X_train, y_train)
+
+def _train_xgb_unimputed(X_train, y_train, params, random_state):
     """Hardcoded params matching modeling.py's train_xgb_unimputed."""
-    return xgb.XGBClassifier(
-        base_score=0.5, booster='gbtree',
-        colsample_bylevel=1, colsample_bynode=1, colsample_bytree=1,
-        enable_categorical=False, gamma=0,
-        learning_rate=0.1, max_delta_step=0, max_depth=2,
-        min_child_weight=15, n_estimators=100, n_jobs=-1,
-        num_parallel_tree=1, random_state=random_state,
-        reg_alpha=0, reg_lambda=1, scale_pos_weight=1, subsample=1,
-        tree_method='hist', verbosity=0,
+    return xgb.XGBClassifier(  
+        **params, 
+        objective="binary:logistic", 
+        enable_categorical=True, 
+        random_state=random_state,
+        feature_names=list(X_train.columns)
     ).fit(X_train, y_train)
 
 
