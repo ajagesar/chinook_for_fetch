@@ -268,7 +268,54 @@ features: # todo: use this list to extract features
         ctc:
           - MCLL VERPLEEGAFDELING J CARDIOCHIRURGIE
           - AMC CARDIOTHORACALE CHIRURGIE
+          - CTC
+          - C4 CTC / LONG VA
+        emergency_department:
+          - Via Eerste Hulp
+          - MCLL SEH
+          - SPOEDEISENDE HULP
+          - AMC SEH
+          - VUMC SEH
+          - SEH
+          - EH OLVG
+          - EH OLVG West
+          - EH ander ZH
+          - Ziekenhuis, eigen SEH/EHH
+          - Via Eerste Harthulp
+          - SEH Radboudumc
+          - SEH IC
+          - MCLL SPOED EISENDE HULP
         floor:
+          - KIN
+          - OOG
+          - DIALYSE-AFDELING
+          - VAT
+          - GOC
+          - KAA
+          - BAR
+          - C4 LONGONCOLOGIE VA
+          - NCH
+          - GER
+          - PLA
+          - ENDOSCOPIE CENTRUM
+          - MCLL VERPLEEGAFDELING K MAAG DARM LEVERZIEKTEN
+          - C43 STRUCTUREEL HARTLIJDEN EN RITME
+          - KNO
+          - C44 THORAX LONGCHIRURGIE EN LONGZIEKTEN
+          - C51 MDL
+          - C41 AORTA EN PERIFEER LIJDEN
+          - C42 CORONAIR LIJDEN EN KLEPLIJDEN
+          - NEU
+          - ORT
+          - MCLL VERPLEEGAFDELING B
+          - E21 MDL VA
+          - MDL
+          - URO
+          - GYN
+          - INT
+          - CAR
+          - LON
+          - CHI
           - Van andere afdeling
           - C-1 MEDIUM CARE VA
           - C1 C IC
@@ -281,13 +328,12 @@ features: # todo: use this list to extract features
           - C IC
           - A IC
           - AFD IC
-          - SEH IC
           - RECOVERY IC
           - CCLI IC
           - C-1 NEXCOB IC
           - QI NEO POST IC/HC
           - D3 HARTBEWAKING
-          - CCU/ICU ander ZH
+
           - MC
           - MEDIUM CARE
           - Q2 ZEE MEDIUM CARE
@@ -410,9 +456,9 @@ features: # todo: use this list to extract features
           - SEH --> IC
           - AFD --> IC
           - HUIS --> IC
-          - ANDER ZKH (AFD) --> IC
+
           - MC --> IC
-          - ANDER ZKH (SEH) --> IC
+
           - CCU --> IC
           - AMC CHIRURGIE EN MDL
           - AMC NIERZIEKTEN, NIERTRANS, REUMA EN HDZ
@@ -440,7 +486,7 @@ features: # todo: use this list to extract features
           - Q1 NEO POST IC/HC
           - MCLL VERPLEEGAFDELING U
           - MCLL VERPLEEGAFDELING B LONGGENEESKUNDE
-          - MCLL SPOED EISENDE HULP
+
           - MCLL VERPLEEGAFDELING S CARDIOLOGIE CCU
           - MCLL HARTCATHETERISATIE
           - MCLL VERPLEEGAFDELING P CARDIOLOGIE
@@ -482,13 +528,12 @@ features: # todo: use this list to extract features
           - MCLL VERPLEEGAFDELING F KEEL NEUS OORHEELKUNDE
           - Ontslaan/opnieuw opnemen (hetzelfde ziekenhuis)
           - MCLL VERPLEEGAFDELING Z ANESTHESIOLOGIE
-          - Overige instellingen
+
           - MCLL VERPLEEGAFDELING Z REUMATOLOGIE
           - MCLL VERPLEEGAFDELING A DERMATOLOGIE
           - Psychiatrisch ziekenhuis
           - Categoraal ziekenhuis
           - MCLL VERPLEEGAFDELING F NEUROCHIRURGIE
-          - Zelfstandig behandel centrum
         or_pacu:
           - R OK COMPLEX
           - AMC KLINISCHE OK COMPLEX
@@ -525,14 +570,12 @@ features: # todo: use this list to extract features
           - MCLL OK
           - MCLL POK
         transfer:
-          - SPOEDEISENDE HULP
-          - AMC SEH
-          - VUMC SEH
-          - SEH
-          - EH OLVG
-          - EH OLVG West
-          - EH ander ZH
-          - Ziekenhuis, eigen SEH/EHH
+          - Zelfstandig behandel centrum
+          - Overige instellingen
+          - ANDER ZKH (AFD) --> IC
+          - ANDER ZKH (SEH) --> IC
+          - CCU/ICU ander ZH
+          - Van ander ziekenhuis
           - Via Poli/EHBO ander ziekenhuis
           - Poli/SEH ander ziekenhuis
           - Ander ziekenhuis
@@ -568,7 +611,7 @@ features: # todo: use this list to extract features
           - OK ander ZH vanaf afd ander ZH
           - recovery ander ZH
           - afdeling ander ZH
-
+          - MICU
           - Vanuit MICU
           - VERLOF RADBOUDUMC
           - Onbekend
@@ -577,6 +620,7 @@ features: # todo: use this list to extract features
           - AMC INTENSIVE CARE VOLWASSENEN
           - VUMC INTENSIVE CARE VOLWASSENEN
           - ICU OLVG West
+          - ICA
       ids: null
       processed: false
     ctc_floor:
@@ -1253,4 +1297,6 @@ features: # todo: use this list to extract features
     admission_origin_floor:
       processed: true
     admission_origin_ctc:
+      processed: true
+    admission_emergency_department:
       processed: true

@@ -135,9 +135,10 @@ def preprocess_admissions(admissions):
     admissions['admission_origin_transfer'] = (admissions['admission_origin'] == 'transfer').astype(int)
     admissions['admission_origin_floor'] = (admissions['admission_origin'] == 'floor').astype(int)
     admissions['admission_origin_ctc'] = (admissions['admission_origin'] == 'ctc').astype(int)
+    admissions['admission_origin_emergency_department'] = (admissions['admission_origin'] == 'emergency_department').astype(int)
 
     ### debug code ###
-    
+
     ohe_cols = [
         'admission_origin_or_pacu',
         'admission_origin_transfer',
