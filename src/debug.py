@@ -3,6 +3,7 @@ import numpy as np
 from utils.helpers import ROOT, config
 import pickle
 import yaml
+from pathlib import Path
 
 def main():
 
@@ -50,7 +51,7 @@ def check_measurements_presplit(measurements):
     return
 
 
-def check_ventilation_concepts(conn):
+def check_ventilation_concepts(conn, root=".", yaml_path=None):
     vent_query = """
     WITH matched_events AS (
         SELECT 'measurement' AS source_table, measurement_concept_id AS concept_id
@@ -111,8 +112,27 @@ def check_ventilation_concepts(conn):
     ):
         print(vent_concepts.to_string(index=False))
 
-    vent_ids = vent_concepts["concept_id"].unique().tolist()
+    # Deduplicate by concept_id so each ID appears once in the YAML list
+    unique_concepts = vent_concepts.drop_duplicates(subset=["concept_id"]).sort_values(
+        by=["domain_id", "concept_name"]
+    )
+    vent_ids = [int(cid) for cid in unique_concepts["concept_id"].tolist()]
     print(f"\nFound {len(vent_ids)} unique Concept IDs:", vent_ids)
+
+    # Write YAML with inline comments preserved
+    lines = ["ventilation_concept_ids:"]
+    for row in unique_concepts.itertuples(index=False):
+        cid = int(row.concept_id)
+        name = str(row.concept_name).replace("\n", " ").strip()
+        domain = str(row.domain_id).strip()
+        vocab = str(row.vocabulary_id).strip()
+        lines.append(f"  - {cid}  # {name} | {domain} | {vocab}")
+
+    out_path = Path(yaml_path) if yaml_path is not None else Path(root) / "data" / "raw" / "ventilated_concepts.yaml"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    print(f"Saved ventilation concepts to {out_path.resolve()}")
 
     return vent_concepts, vent_ids
 
