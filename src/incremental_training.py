@@ -394,7 +394,7 @@ def train_and_evaluate_all(X_train_imp, X_train_raw_step, y_train,
     # ---- XGBoost (unimputed — native missing support) ---- #
     if _model_enabled('xgb_unimputed'):
         logger.info("    Training XGBoost (unimputed) …")
-        model = _train_xgb_unimputed(X_train_raw_step, y_train, random_state)
+        model = _train_xgb_unimputed(X_train_raw_step, y_train, hyperparams['xgb_unimputed'], random_state)
         results['xgboost_unimputed'] = _evaluate(model, 
                                                  _drop_if_present(
                                                     pd.read_csv(ROOT + 'data/intermediate/X_test.csv').reset_index(drop=True),

@@ -37,14 +37,14 @@ ci_level: 0.95
 pipeline:
   save_schema: true
   extraction: false
-  preprocessing_presplit: true
-  splitting: true
-  preprocessing_postsplit: true
+  preprocessing_presplit: false
+  splitting: false
+  preprocessing_postsplit: false
   hyperparameter_tuning: false
-  modeling: true
-  evaluation: true
-  incremental_training: true
-  plotting: true
+  modeling: false
+  evaluation: false
+  incremental_training: false
+  plotting: false
   funnel: false
 
 incremental_training:
@@ -668,7 +668,7 @@ features: # todo: use this list to extract features
       ref_value: null
       ref_value_apache: null
       min_max_cutoff: [0, 650]
-      processed: True
+      processed: False
     albumin:
       extract: true
       apache: True
