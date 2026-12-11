@@ -8,7 +8,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, xxhash64
 import xxhash
 
-from debug import check_raw_tables
+from debug import check_raw_tables, check_ventilation_concepts
 
 # TODO: remove filename for ICUdata version 0.1.0
 
@@ -25,6 +25,7 @@ def main():
 
     ### debug start ###
     # check_raw_tables(conn)
+    check_ventilation_concepts(conn)
     ### debug end ###
 
     features = config['features']

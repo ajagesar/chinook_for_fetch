@@ -50,6 +50,73 @@ def check_measurements_presplit(measurements):
     return
 
 
+def check_ventilation_concepts(conn):
+    vent_query = """
+    WITH matched_events AS (
+        SELECT 'measurement' AS source_table, measurement_concept_id AS concept_id
+        FROM omop.measurement
+        UNION ALL
+        SELECT 'observation' AS source_table, observation_concept_id AS concept_id
+        FROM omop.observation
+        UNION ALL
+        SELECT 'procedure_occurrence' AS source_table, procedure_concept_id AS concept_id
+        FROM omop.procedure_occurrence
+        UNION ALL
+        SELECT 'device_exposure' AS source_table, device_concept_id AS concept_id
+        FROM omop.device_exposure
+    ),
+    distinct_used AS (
+        SELECT DISTINCT source_table, concept_id
+        FROM matched_events
+        WHERE concept_id IS NOT NULL AND concept_id <> 0
+    )
+    SELECT
+        d.source_table,
+        d.concept_id,
+        c.concept_name,
+        c.domain_id,
+        c.vocabulary_id,
+        c.standard_concept
+    FROM distinct_used AS d
+    JOIN omop.concept AS c
+        ON d.concept_id = c.concept_id
+    WHERE
+        c.concept_name ILIKE '%ventilat%'
+        OR c.concept_name ILIKE '%intubat%'
+        OR c.concept_name ILIKE '%endotracheal%'
+        OR c.concept_name ILIKE '%tracheostom%'
+        OR c.concept_name ILIKE '%mechanical resp%'
+        OR c.concept_name ILIKE '%peep%'
+        OR c.concept_name ILIKE '%positive end-expiratory%'
+        OR c.concept_name ILIKE '%tidal volume%'
+        OR c.concept_name ILIKE '%cpap%'
+        OR c.concept_name ILIKE '%bipap%'
+        OR c.concept_name ILIKE '%non-invasive positive pressure%'
+        OR c.concept_name ILIKE '%nippv%'
+    ORDER BY d.source_table, c.concept_name;
+    """
+
+    print("Searching across OMOP event tables for ventilation concepts...")
+    vent_concepts = pd.read_sql(sql=vent_query, con=conn)
+
+    with pd.option_context(
+        "display.max_rows",
+        None,
+        "display.max_columns",
+        None,
+        "display.width",
+        None,
+        "display.max_colwidth",
+        None,
+    ):
+        print(vent_concepts.to_string(index=False))
+
+    vent_ids = vent_concepts["concept_id"].unique().tolist()
+    print(f"\nFound {len(vent_ids)} unique Concept IDs:", vent_ids)
+
+    return vent_concepts, vent_ids
+
+
 def check_raw_tables(conn):
 
     # # Query to find all Albumin concept IDs that actually exist in your measurement table
@@ -96,6 +163,7 @@ def check_raw_tables(conn):
             OR c.concept_name ILIKE '%fi02%'
             OR c.concept_name ILIKE '%inspired oxygen%'
             OR c.concept_name ILIKE '%inhaled oxygen%'
+            OR c.concept_name ILIKE '%fraction%'
         )
     ORDER BY c.concept_name;
     """

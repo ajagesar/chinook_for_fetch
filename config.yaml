@@ -1247,43 +1247,46 @@ features: # todo: use this list to extract features
       apache: True
       dtype: int
       ids:
+        - 3005629 # Inhaled oxygen flow rate
         # - 593 # Fraction of Inspired Oxygen --using high flow oxygen therapy
         # - 594 # Fraction of Inspired Oxygen --during invasive mechanical ventilation
         # - 595 # The value of Fraction of inspired Oxygen as registered for the National Intensive Care Evaluation dataset
         # - 596 # Fraction of Inspired Oxygen --during non-invasive ventilation
         # - 597 # Fraction of Inspired Oxygen setting
         # - 598 # Fraction of Inspired Oxygen
-        - 3025408 # Fraction of Inspired Oxygen --during invasive mechanical ventilation
-        - 2000000204 # Fraction of Inspired Oxygen setting
+        # - 3025408 # Fraction of Inspired Oxygen --during invasive mechanical ventilation
+        # - 2000000204 # Fraction of Inspired Oxygen setting
         - 3020716 # Inhaled oxygen concentration
-        - 2000000205 # Fraction of Inspired Oxygen
-        - 2000000202 # The value of Fraction of inspired Oxygen as registered for the National Intensive Care Evaluation dataset
+        # - 2000000205 # Fraction of Inspired Oxygen
+        # - 2000000202 # The value of Fraction of inspired Oxygen as registered for the National Intensive Care Evaluation dataset
         - 2000000101 # ECMO Fi02
+        - 2000000915 # Inhaled oxygen flow rate --on high flow
+        - 2000000292 # NICE SOFA daily: FiO2 at lowest FiO2/PaO2
         - 2000000203 # fi02 --non-invasive
-        - 2000000201 # fi02 --highflow
+        # - 2000000201 # fi02 --highflow
         - 3024882 # Oxygen/Total gas setting [Volume Fraction] Ventilator
-        - 3025408 # fi02 --ventilator
-        - 36305682 # Bias flow setting Ventilator
-        - 40760768 # Flow trigger setting Ventilator
-        - 3009065 # Inspiration/Expiration setting Ventilator
-        - 36304672 # Inspiratory time setting Ventilator
-        - 2000000220 # Inspiratory time setting Ventilator perc
-        - 36306157 # Pressure.max Respiratory system airway --on ventilator
-        - 3045410 # Minute volume setting Ventilator
-        - 3011557 # Peak inspiratory gas flow setting Ventilator
-        - 3022875 # Positive end expiratory pressure setting Ventilator
-        - 3000461 # Pressure support setting Ventilator
-        - 36305890 # Inflation trigger pressure setting Ventilator
-        - 3043148 # Breath rate mechanical --on ventilator
-        - 3026892 # Breath rate spontaneous --on ventilator
-        - 3007469 # Breath rate setting Ventilator
-        - 21490854 # Tidal volume Ventilator --on ventilator
-        - 3012410 # Tidal volume setting Ventilator
-        - 3017594 # Tidal volume.spontaneous --on ventilator
-        - 3004921 # Ventilation mode Ventilator
-        - 2000000248 # Ventilation mode Ventilator machine
-        - 2000000250 # Ventilation mode Ventilator noninvasive
-        - 2000000634 # non-invasive ventilator - leakage fraction
+        # - 3025408 # fi02 --ventilator
+        # - 36305682 # Bias flow setting Ventilator
+        # - 40760768 # Flow trigger setting Ventilator
+        # - 3009065 # Inspiration/Expiration setting Ventilator
+        # - 36304672 # Inspiratory time setting Ventilator
+        # - 2000000220 # Inspiratory time setting Ventilator perc
+        # - 36306157 # Pressure.max Respiratory system airway --on ventilator
+        # - 3045410 # Minute volume setting Ventilator
+        # - 3011557 # Peak inspiratory gas flow setting Ventilator
+        # - 3022875 # Positive end expiratory pressure setting Ventilator
+        # - 3000461 # Pressure support setting Ventilator
+        # - 36305890 # Inflation trigger pressure setting Ventilator
+        # - 3043148 # Breath rate mechanical --on ventilator
+        # - 3026892 # Breath rate spontaneous --on ventilator
+        # - 3007469 # Breath rate setting Ventilator
+        # - 21490854 # Tidal volume Ventilator --on ventilator
+        # - 3012410 # Tidal volume setting Ventilator
+        # - 3017594 # Tidal volume.spontaneous --on ventilator
+        # - 3004921 # Ventilation mode Ventilator
+        # - 2000000248 # Ventilation mode Ventilator machine
+        # - 2000000250 # Ventilation mode Ventilator noninvasive
+        # - 2000000634 # non-invasive ventilator - leakage fraction
       ref_value: 21
       ref_value_apache: null
       min_max_cutoff: [21, 100]
