@@ -13,7 +13,7 @@ def main():
     ### --- general preprocessing --- ###
 
     # read data
-    admissions, mortality, height, weight, measurements = load_data()
+    admissions, mortality, height, weight, measurements, ventilated = load_data()
 
     # remove CTC patients if configured as such
     if config['drop_ctc'] is True:
@@ -33,9 +33,9 @@ def main():
 
     weight = preprocess_weight(weight)
     height = preprocess_height(height)
-    measurements = preprocess_ventilated(measurements)
+    ventilated = preprocess_ventilated(ventilated)
     mortality = preprocess_mortality(admissions, mortality)
-    table = merge_all(admissions, mortality, height, weight, measurements)
+    table = merge_all(admissions, mortality, height, weight, measurements, ventilated)
     # TODO add one-hot encoding
     get_missing_statistics(table)
 
@@ -99,7 +99,7 @@ def load_data():
     mortality = pd.read_csv(ROOT + 'data/raw/mortality.csv')
     height = pd.read_csv(ROOT + 'data/raw/height.csv')
     weight = pd.read_csv(ROOT + 'data/raw/weight.csv')
-    # ventilated = pd.read_csv(ROOT + 'data/raw/ventilated.csv')
+    ventilated = pd.read_csv(ROOT + 'data/raw/ventilated.csv')
 
     if config['icudata_version'] == "icudata_0_2_0":
         measurements = pd.read_csv(ROOT + 'data/raw/measurements.csv')
@@ -107,7 +107,7 @@ def load_data():
     elif config['icudata_version'] == "icudata_0_3_0":
         measurements = pd.read_parquet(ROOT + 'data/raw/measurements.parquet')
 
-    return admissions, mortality, height, weight, measurements
+    return admissions, mortality, height, weight, measurements, ventilated
 
 
 def drop_ctc(admissions):
@@ -534,15 +534,21 @@ def preprocess_height(height):
     return height
 
 
-def preprocess_ventilated(measurements):
+def preprocess_ventilated(ventilated_df):
+    if ventilated_df is None:
+        return None
 
-    # convert value to bool (the registration of a value of the ventilator is enoug information to assume the patient is on a ventilator)
-    measurements.loc[measurements['ventilated'].notna(), 'ventilated'] = True
+    df = ventilated_df.copy()
+
+    # convert value to bool (the registration of a value of the ventilator is enough information to assume the patient is on a ventilator)
+    df.loc[df["ventilated"].notna(), "ventilated"] = True
 
     # when not registered, set as false
-    measurements.loc[measurements['ventilated'].isna(), 'ventilated'] = False
+    df.loc[df["ventilated"].isna(), "ventilated"] = False
 
-    return measurements
+    df["ventilated"] = df["ventilated"].astype(bool)
+
+    return df
 
 
 def preprocess_mortality(admissions, mortality):
@@ -555,7 +561,7 @@ def preprocess_mortality(admissions, mortality):
     return merged
 
 
-def merge_all(admissions, mortality, height, weight, measurements):
+def merge_all(admissions, mortality, height, weight, measurements, ventilated):
     
     key = ['person_id', 'visit_start_datetime']
 
@@ -566,7 +572,7 @@ def merge_all(admissions, mortality, height, weight, measurements):
     frames = {}
     for name, df in dict(admissions=admissions, mortality=mortality,
                          height=height, weight=weight,
-                         measurements=measurements).items():
+                         measurements=measurements, ventilated=ventilated).items():
         df = df.copy()
         df['visit_start_datetime'] = pd.to_datetime(df['visit_start_datetime'], errors='coerce')
         frames[name] = df
@@ -579,6 +585,9 @@ def merge_all(admissions, mortality, height, weight, measurements):
         frames['weight'][key + ['weight']], how='left', on=key)
     merged = merged.merge(
         frames['measurements'], how='left', on=key)
+    merged = merged.merge(
+        frames['ventilated'], how='left', on=key
+    )
 
     merged = merged.drop(columns=['birth_datetime'])
 

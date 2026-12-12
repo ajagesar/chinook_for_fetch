@@ -1,5 +1,6 @@
 from utils.helpers import ROOT, config
 import duckdb
+from pathlib import Path
 import pandas as pd
 import yaml
 import re
@@ -337,47 +338,110 @@ def get_height(conn, features):
         return
 
 
-def get_ventilated(conn, features, extraction_window):
-    
+def get_ventilated(conn, features, extraction_window, root="."):
     # extract if ventilation extraction is set as true
-    if features['dynamic']['ventilated']['extract'] is True:
-        
+    if features["dynamic"]["ventilated"]["extract"] is True:
         # extraction window in hours
         extraction_window = extraction_window
 
         # declare ventilation ids
-        vent_ids = features['dynamic']['ventilated']['ids']
+        vent_ids = features["dynamic"]["ventilated"]["ids"]
 
         # Convert the list of concept IDs as one single string
-        vent_ids = ', '.join(map(str, vent_ids))
+        vent_ids = ", ".join(map(str, vent_ids))
 
         vent_query = f"""
-        SELECT
-            m.person_id,
-            m.measurement_datetime,
-            TRUE as ventilated,
-            m.measurement_concept_id,
-            m.value_as_number,
-            -- m.value_as_concept_id,
+        WITH all_vent_events AS (
+            SELECT
+                m.person_id,
+                m.visit_occurrence_id,
+                'measurement' AS source_table,
+                m.measurement_concept_id AS concept_id,
+                m.measurement_datetime AS event_datetime,
+                m.value_as_number,
+                m.value_as_concept_id
+            FROM omop.measurement AS m
+            WHERE m.measurement_concept_id IN ({vent_ids})
+
+            UNION ALL
+
+            SELECT
+                o.person_id,
+                o.visit_occurrence_id,
+                'observation' AS source_table,
+                o.observation_concept_id AS concept_id,
+                o.observation_datetime AS event_datetime,
+                o.value_as_number,
+                o.value_as_concept_id
+            FROM omop.observation AS o
+            WHERE o.observation_concept_id IN ({vent_ids})
+
+            UNION ALL
+
+            SELECT
+                p.person_id,
+                p.visit_occurrence_id,
+                'procedure_occurrence' AS source_table,
+                p.procedure_concept_id AS concept_id,
+                p.procedure_datetime AS event_datetime,
+                CAST(NULL AS DOUBLE PRECISION) AS value_as_number,
+                CAST(NULL AS INTEGER) AS value_as_concept_id
+            FROM omop.procedure_occurrence AS p
+            WHERE p.procedure_concept_id IN ({vent_ids})
+
+            UNION ALL
+
+            SELECT
+                d.person_id,
+                d.visit_occurrence_id,
+                'device_exposure' AS source_table,
+                d.device_concept_id AS concept_id,
+                d.device_exposure_start_datetime AS event_datetime,
+                CAST(NULL AS DOUBLE PRECISION) AS value_as_number,
+                CAST(NULL AS INTEGER) AS value_as_concept_id
+            FROM omop.device_exposure AS d
+            WHERE d.device_concept_id IN ({vent_ids})
+        )
+        SELECT DISTINCT
+            e.person_id,
+            v.visit_occurrence_id,
+            e.source_table,
+            e.concept_id,
+            e.event_datetime,
+            TRUE AS ventilated,
+            e.value_as_number,
+            e.value_as_concept_id,
             v.visit_start_datetime,
-            (m.measurement_datetime - v.visit_start_datetime) AS timediff
-        FROM omop.measurement AS m
-            FULL OUTER JOIN
-                omop.visit_occurrence AS v
-                ON m.person_id = v.person_id
+            (e.event_datetime - v.visit_start_datetime) AS timediff
+        FROM all_vent_events AS e
+        JOIN omop.visit_occurrence AS v
+            ON e.person_id = v.person_id
+           AND (
+               (e.visit_occurrence_id IS NOT NULL AND e.visit_occurrence_id = v.visit_occurrence_id)
+               OR (
+                   e.visit_occurrence_id IS NULL
+                   AND e.event_datetime >= v.visit_start_datetime
+                   AND (v.visit_end_datetime IS NULL OR e.event_datetime <= v.visit_end_datetime)
+               )
+           )
         WHERE
-            (measurement_concept_id IN ({vent_ids})) AND
-            ((m.measurement_datetime - v.visit_start_datetime) <= INTERVAL '{extraction_window} hours') AND
-            ((m.measurement_datetime - v.visit_start_datetime) >= INTERVAL '0 hours')
+            ((e.event_datetime - v.visit_start_datetime) <= INTERVAL '{extraction_window} hours') AND
+            ((e.event_datetime - v.visit_start_datetime) >= INTERVAL '0 hours')
+        ORDER BY
+            e.person_id,
+            e.event_datetime
         """
 
+        out_path = Path(root) / "data" / "raw" / "ventilated.csv"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+
         ventilated = pd.read_sql(sql=vent_query, con=conn)
-        ventilated.to_csv(ROOT + '/data/raw/ventilated.csv')
+        ventilated.to_csv(out_path, index=False)
         print("")
         print("ventilated csv has been saved")
         print("")
         return ventilated
-    
+
     else:
         return
 
