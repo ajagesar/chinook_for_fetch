@@ -42,10 +42,11 @@ def main():
     table = impute_with_normal_values(table)
     table = calculate_derivations(table)
 
-    table.to_csv(ROOT + 'data/intermediate/preprocessed_presplit_pre-apache.csv') # intermediate save
+    table.to_csv(ROOT + 'data/intermediate/preprocessed_presplit.csv') # intermediate save
 
     print("")
-    print("preprocessed data has been saved (without APACHE calculations)")
+    print("preprocessed data has been saved")
+    # print("preprocessed data has been saved (without APACHE calculations)")
     print("")
     
 
@@ -71,18 +72,18 @@ def main():
     # # rename back for further pipeline
     # df = rename_back(df=df)
 
-    # load data for apache calculation
-    df = pd.read_csv(ROOT + 'data/intermediate/preprocessed_presplit_pre-apache.csv')
+    # # load data for apache calculation
+    # df = pd.read_csv(ROOT + 'data/intermediate/preprocessed_presplit_pre-apache.csv')
 
-    # # calculate apache mortality scores -> for now commented out
-    # df = calculate_apache_mort_score(df=df)
+    # # # calculate apache mortality scores -> for now commented out
+    # # df = calculate_apache_mort_score(df=df)
 
-    # save results
-    df.to_csv(ROOT + 'data/intermediate/preprocessed_presplit.csv')
+    # # save results
+    # df.to_csv(ROOT + 'data/intermediate/preprocessed_presplit.csv')
 
-    print("")
-    print("preprocessed data has been saved (including APACHE calculations)")
-    print("")
+    # print("")
+    # print("preprocessed data has been saved (including APACHE calculations)")
+    # print("")
 
 
     ### --- remove features not selected in config --- ###
@@ -584,7 +585,7 @@ def merge_all(admissions, mortality, height, weight, measurements, ventilated):
     merged = merged.merge(
         frames['weight'][key + ['weight']], how='left', on=key)
     merged = merged.merge(
-        frames['ventilated'][key + [ventilated]], how='left', on=key)
+        frames['ventilated'][key + ['ventilated']], how='left', on=key)
     merged = merged.merge(
         frames['measurements'], how='left', on=key)
 
