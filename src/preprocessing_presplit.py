@@ -584,10 +584,10 @@ def merge_all(admissions, mortality, height, weight, measurements, ventilated):
     merged = merged.merge(
         frames['weight'][key + ['weight']], how='left', on=key)
     merged = merged.merge(
-        frames['measurements'], how='left', on=key)
+        frames['ventilated'][key + [ventilated]], how='left', on=key)
     merged = merged.merge(
-        frames['ventilated'], how='left', on=key
-    )
+        frames['measurements'], how='left', on=key)
+
 
     merged = merged.drop(columns=['birth_datetime'])
 
