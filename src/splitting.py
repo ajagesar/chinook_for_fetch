@@ -25,13 +25,13 @@ def main():
         if config['use_validation_set'] is True:
             X_train, X_validate, y_train, y_validate = train_test_split(X_train, y_train, test_size=0.2, random_state=42)
 
-            X_validate.to_csv(ROOT + 'data/intermediate/X_validate.csv', index=False)
-            y_validate.to_csv(ROOT + 'data/intermediate/y_validate.csv', index=False)
+            X_validate.to_parquet(ROOT + 'data/intermediate/X_validate.parquet', index=False)
+            y_validate.to_frame().to_parquet(ROOT + 'data/intermediate/y_validate.parquet', index=False)
 
-        X_train.to_csv(ROOT + 'data/intermediate/X_train.csv', index=False)
-        X_test.to_csv(ROOT + 'data/intermediate/X_test.csv', index=False)
-        y_train.to_csv(ROOT + 'data/intermediate/y_train.csv', index=False)
-        y_test.to_csv(ROOT + 'data/intermediate/y_test.csv', index=False)
+        X_train.to_parquet(ROOT + 'data/intermediate/X_train.parquet', index=False)
+        X_test.to_parquet(ROOT + 'data/intermediate/X_test.parquet', index=False)
+        y_train.to_frame().to_parquet(ROOT + 'data/intermediate/y_train.parquet', index=False)
+        y_test.to_frame().to_parquet(ROOT + 'data/intermediate/y_test.parquet', index=False)
 
 
         return
@@ -83,12 +83,12 @@ def main():
 
 
         # save the splits
-        X_train.to_csv(ROOT + 'data/intermediate/X_train.csv', index=False)
-        X_test.to_csv(ROOT + 'data/intermediate/X_test.csv', index=False)
-        y_train.to_csv(ROOT + 'data/intermediate/y_train.csv', index=False)
-        y_test.to_csv(ROOT + 'data/intermediate/y_test.csv', index=False)
-        test_data.to_csv(ROOT + "data/intermediate/test_data_complete.csv", index=False)
-        train_data.to_csv(ROOT + "data/intermediate/train_data_complete.csv", index=False)
+        X_train.to_parquet(ROOT + 'data/intermediate/X_train.parquet', index=False)
+        X_test.to_parquet(ROOT + 'data/intermediate/X_test.parquet', index=False)
+        y_train.to_frame().to_parquet(ROOT + 'data/intermediate/y_train.parquet', index=False)
+        y_test.to_frame().to_parquet(ROOT + 'data/intermediate/y_test.parquet', index=False)
+        test_data.to_parquet(ROOT + "data/intermediate/test_data_complete.parquet", index=False)
+        train_data.to_parquet(ROOT + "data/intermediate/train_data_complete.parquet", index=False)
 
 
         # also keep stratifies on cabg model and non cabg model
@@ -98,10 +98,10 @@ def main():
         X_test_cabg = test_data.loc[test_data['nice_ap4_model']=="CABG"][features]
         y_test_cabg = test_data.loc[test_data['nice_ap4_model']=="CABG"]['in_icu_death']
 
-        X_test_noncabg.to_csv(ROOT + 'data/intermediate/X_test_noncabg.csv', index=False)
-        X_test_cabg.to_csv(ROOT + 'data/intermediate/X_test_cabg.csv', index=False)
-        y_test_noncabg.to_csv(ROOT + 'data/intermediate/y_test_noncabg.csv', index=False)
-        y_test_cabg.to_csv(ROOT + 'data/intermediate/y_test_cabg.csv', index=False)
+        X_test_noncabg.to_parquet(ROOT + 'data/intermediate/X_test_noncabg.parquet', index=False)
+        X_test_cabg.to_parquet(ROOT + 'data/intermediate/X_test_cabg.parquet', index=False)
+        y_test_noncabg.to_frame().to_parquet(ROOT + 'data/intermediate/y_test_noncabg.parquet', index=False)
+        y_test_cabg.to_frame().to_parquet(ROOT + 'data/intermediate/y_test_cabg.parquet', index=False)
 
 
 

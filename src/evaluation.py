@@ -19,8 +19,8 @@ random_state = 42
 def main():
 
     # load X_test and y_test
-    X_test = pd.read_csv(ROOT + 'data/intermediate/X_test_imputed.csv')
-    y_test = pd.read_csv(ROOT + 'data/intermediate/y_test.csv')['in_icu_death']
+    X_test = pd.read_parquet(ROOT + 'data/intermediate/X_test_imputed.parquet')
+    y_test = pd.read_parquet(ROOT + 'data/intermediate/y_test.parquet')['in_icu_death']
 
     # get_table_1() --> moved to postsplit preprocessing, before imputation
 
@@ -28,11 +28,11 @@ def main():
 
     if config['splitting_method']['nice'] == True:
 
-        X_test_noncabg = pd.read_csv(ROOT + 'data/intermediate/X_test_noncabg.csv')
-        y_test_noncabg = pd.read_csv(ROOT + 'data/intermediate/y_test_noncabg.csv')['in_icu_death']
+        X_test_noncabg = pd.read_parquet(ROOT + 'data/intermediate/X_test_noncabg.parquet')
+        y_test_noncabg = pd.read_parquet(ROOT + 'data/intermediate/y_test_noncabg.parquet')['in_icu_death']
 
-        X_test_cabg = pd.read_csv(ROOT + 'data/intermediate/X_test_cabg.csv')
-        y_test_cabg = pd.read_csv(ROOT + 'data/intermediate/y_test_cabg.csv')['in_icu_death']
+        X_test_cabg = pd.read_parquet(ROOT + 'data/intermediate/X_test_cabg.parquet')
+        y_test_cabg = pd.read_parquet(ROOT + 'data/intermediate/y_test_cabg.parquet')['in_icu_death']
 
         get_metrics(X_test=X_test_noncabg, y_test=y_test_noncabg, eval_label="vs_ap4_noncabg")
         get_metrics(X_test=X_test_cabg, y_test=y_test_cabg, eval_label="vs_ap4_cabg")
@@ -42,8 +42,8 @@ def main():
 
 def get_table_1():
 
-    train = pd.read_csv(ROOT + "data/intermediate/train_data_complete.csv")
-    test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+    train = pd.read_parquet(ROOT + "data/intermediate/train_data_complete.parquet")
+    test = pd.read_parquet(ROOT + "data/intermediate/test_data_complete.parquet")
     
     train['split'] = 'Train'
     test['split'] = 'Evaluation'
@@ -233,7 +233,7 @@ def get_metrics(X_test, y_test, eval_label):
 
 def evaluate_apacheiv(eval_label):
 
-    test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+    test = pd.read_parquet(ROOT + "data/intermediate/test_data_complete.parquet")
 
     # filter to the correct population based on eval_label
     if eval_label == "vs_ap4_cabg":
@@ -257,7 +257,7 @@ def evaluate_apacheiv(eval_label):
 
 def evaluate_apacheiv_recalibrated(eval_label):
 
-    test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+    test = pd.read_parquet(ROOT + "data/intermediate/test_data_complete.parquet")
 
     # filter to the correct population based on eval_label
     if eval_label == "vs_ap4_cabg":

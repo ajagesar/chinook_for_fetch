@@ -51,11 +51,11 @@ def load_data():
 
 
     # load data
-    X_train = pd.read_csv(ROOT + 'data/intermediate/X_train.csv')
-    X_test = pd.read_csv(ROOT + 'data/intermediate/X_test.csv')
+    X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train.parquet')
+    X_test = pd.read_parquet(ROOT + 'data/intermediate/X_test.parquet')
 
     if config['use_validation_set'] == True:
-        X_validate = pd.read_csv(ROOT + 'data/intermediate/X_validate.csv')
+        X_validate = pd.read_parquet(ROOT + 'data/intermediate/X_validate.parquet')
         return X_train, X_validate, X_test
 
     else:
@@ -64,8 +64,8 @@ def load_data():
 
 def get_table_1():
 
-    train = pd.read_csv(ROOT + "data/intermediate/train_data_complete.csv")
-    test = pd.read_csv(ROOT + "data/intermediate/test_data_complete.csv")
+    train = pd.read_parquet(ROOT + "data/intermediate/train_data_complete.parquet")
+    test = pd.read_parquet(ROOT + "data/intermediate/test_data_complete.parquet")
 
     # exclude values that were imputed with the config reference value
     train = mask_imputed_values(train)
@@ -240,13 +240,13 @@ def impute(X_train, X_test, X_test_cabg=None, X_test_noncabg=None):
         X_train_imputed = X_train.copy()
         X_test_imputed = X_test.copy()
 
-    X_train_imputed.to_csv(ROOT + 'data/intermediate/X_train_imputed.csv', index=False)
-    X_test_imputed.to_csv(ROOT + 'data/intermediate/X_test_imputed.csv', index=False)
+    X_train_imputed.to_parquet(ROOT + 'data/intermediate/X_train_imputed.parquet', index=False)
+    X_test_imputed.to_parquet(ROOT + 'data/intermediate/X_test_imputed.parquet', index=False)
 
     if X_test_cabg is not None:
-        X_test_cabg.to_csv(ROOT + 'data/intermediate/X_test_cabg.csv', index=False)
+        X_test_cabg.to_parquet(ROOT + 'data/intermediate/X_test_cabg.parquet', index=False)
     if X_test_noncabg is not None:
-        X_test_noncabg.to_csv(ROOT + 'data/intermediate/X_test_noncabg.csv', index=False)
+        X_test_noncabg.to_parquet(ROOT + 'data/intermediate/X_test_noncabg.parquet', index=False)
 
 
     return
@@ -268,22 +268,22 @@ def scale(X_train, X_test, X_test_cabg=None, X_test_noncabg=None):
         scaler.transform(X_test), columns=X_test.columns, index=X_test.index
     )
 
-    X_train_scaled.to_csv(ROOT + 'data/intermediate/X_train.csv', index=False)
-    X_test_scaled.to_csv(ROOT + 'data/intermediate/X_test.csv', index=False)
+    X_train_scaled.to_parquet(ROOT + 'data/intermediate/X_train.parquet', index=False)
+    X_test_scaled.to_parquet(ROOT + 'data/intermediate/X_test.parquet', index=False)
 
     X_test_cabg_scaled = None
     if X_test_cabg is not None:
         X_test_cabg_scaled = pd.DataFrame(
             scaler.transform(X_test_cabg), columns=X_test_cabg.columns, index=X_test_cabg.index
         )
-        X_test_cabg_scaled.to_csv(ROOT + 'data/intermediate/X_test_cabg.csv', index=False)
+        X_test_cabg_scaled.to_parquet(ROOT + 'data/intermediate/X_test_cabg.parquet', index=False)
 
     X_test_noncabg_scaled = None
     if X_test_noncabg is not None:
         X_test_noncabg_scaled = pd.DataFrame(
             scaler.transform(X_test_noncabg), columns=X_test_noncabg.columns, index=X_test_noncabg.index
         )
-        X_test_noncabg_scaled.to_csv(ROOT + 'data/intermediate/X_test_noncabg.csv', index=False)
+        X_test_noncabg_scaled.to_parquet(ROOT + 'data/intermediate/X_test_noncabg.parquet', index=False)
 
     return X_train_scaled, X_test_scaled, X_test_cabg_scaled, X_test_noncabg_scaled
 
@@ -294,8 +294,8 @@ def oversample():
     random_state = config['random_state']
 
     # load data
-    X_train = pd.read_csv(ROOT + 'data/intermediate/X_train_imputed.csv')
-    y_train = pd.read_csv(ROOT + 'data/intermediate/y_train.csv')
+    X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train_imputed.parquet')
+    y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train.parquet')
 
     # create smote model and apply it
     smote = SMOTE(random_state=random_state)
@@ -303,8 +303,8 @@ def oversample():
     X_train_smote, y_train_smote = smote.fit_resample(X_train, y_train)
 
     # export training data
-    X_train_smote.to_csv(ROOT + 'data/intermediate/X_train_smote.csv', index=False)
-    y_train_smote.to_csv(ROOT + 'data/intermediate/y_train_smote.csv', index=False)
+    X_train_smote.to_parquet(ROOT + 'data/intermediate/X_train_smote.parquet', index=False)
+    y_train_smote.to_parquet(ROOT + 'data/intermediate/y_train_smote.parquet', index=False)
 
     return
 

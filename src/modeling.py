@@ -35,14 +35,14 @@ def main():
     # Load train set with progress indicator
     logger.info("Loading training data...")
     if config['oversample']:
-        X_train = pd.read_csv(ROOT + 'data/intermediate/X_train_smote.csv')
-        y_train = pd.read_csv(ROOT + 'data/intermediate/y_train_smote.csv')['in_icu_death']
+        X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train_smote.parquet')
+        y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train_smote.parquet')['in_icu_death']
     else:
-        X_train = pd.read_csv(ROOT + 'data/intermediate/X_train_imputed.csv')
-        y_train = pd.read_csv(ROOT + 'data/intermediate/y_train.csv')['in_icu_death']
+        X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train_imputed.parquet')
+        y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train.parquet')['in_icu_death']
 
         # also unimputed for xgboost
-        X_train_unimputed = pd.read_csv(ROOT + 'data/intermediate/X_train.csv')
+        X_train_unimputed = pd.read_parquet(ROOT + 'data/intermediate/X_train.parquet')
     
     logger.info(f"Data loaded: {X_train.shape[0]} samples, {X_train.shape[1]} features")
     
