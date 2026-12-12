@@ -26,7 +26,7 @@ def main():
 
     ### debug start ###
     # check_raw_tables(conn)
-    check_ventilation_concepts(conn)
+    # check_ventilation_concepts(conn)
     ### debug end ###
 
     features = config['features']
@@ -456,9 +456,11 @@ def get_measurements(conn, features, extraction_window):
     list_of_ids = []
 
     for feature, settings in features['dynamic'].items():
-        if settings['extract'] is True:
+        is_extracted = settings.get("extract") is True
+        is_excluded = settings.get("exclude_from_general_measurement_extraction") is True # to prevent ventilator ids being extracted twice; it has its own extraction function
+        if is_extracted and not is_excluded:
             list_of_features.append(feature)
-            list_of_ids.append(settings['ids'])
+            list_of_ids.append(settings["ids"])
 
     # create new dictionary based on extracted variables
     features_dict = dict(zip(list_of_features, list_of_ids))
