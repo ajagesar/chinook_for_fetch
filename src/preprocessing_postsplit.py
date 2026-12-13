@@ -18,9 +18,9 @@ def main():
 
     if config['splitting_method']['nice'] == True:
 
-        X_test_noncabg = pd.read_csv(ROOT + 'data/intermediate/X_test_noncabg.csv')
+        X_test_noncabg = pd.read_parquet(ROOT + 'data/intermediate/X_test_noncabg.parquet')
 
-        X_test_cabg = pd.read_csv(ROOT + 'data/intermediate/X_test_cabg.csv')
+        X_test_cabg = pd.read_parquet(ROOT + 'data/intermediate/X_test_cabg.parquet')
 
         get_table_1()
 
@@ -222,7 +222,7 @@ def impute(X_train, X_test, X_test_cabg=None, X_test_noncabg=None):
         # function to impute with mice
 
         ## fit imputer on train data
-        imputer = IterativeImputer(max_iter=1000)
+        imputer = IterativeImputer(max_iter=100)
 
         imputer.fit(X_train)
 

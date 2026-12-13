@@ -549,6 +549,13 @@ def preprocess_ventilated(ventilated_df):
 
     df["ventilated"] = df["ventilated"].astype(bool)
 
+    # keep one measurement per person visit
+    df = (
+        df.sort_values("ventilated", ascending=False, kind="mergesort")
+        .drop_duplicates(subset=["person_id", "visit_start_datetime"], keep="first")
+        .reset_index(drop=True)
+    )
+
     return df
 
 
