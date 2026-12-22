@@ -28,22 +28,22 @@ def main():
 
     # load train set
     if config['oversample'] is True:
-        X_train = pd.read_csv(ROOT + 'data/intermediate/X_train_smote.csv')
-        y_train = pd.read_csv(ROOT + 'data/intermediate/y_train_smote.csv')['in_icu_death']
+        X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train_smote.parquet')
+        y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train_smote.parquet')['in_icu_death']
         
         # also load unimputed data for xgb_unimputed tuning
-        X_train_unimputed = pd.read_csv(ROOT + 'data/intermediate/X_train.csv')
+        X_train_unimputed = pd.read_parquet(ROOT + 'data/intermediate/X_train.parquet')
     else:
-        X_train = pd.read_csv(ROOT + 'data/intermediate/X_train_imputed.csv')
-        y_train = pd.read_csv(ROOT + 'data/intermediate/y_train.csv')['in_icu_death']
+        X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train_imputed.parquet')
+        y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train.parquet')['in_icu_death']
 
         # also load unimputed data for xgb_unimputed tuning
-        X_train_unimputed = pd.read_csv(ROOT + 'data/intermediate/X_train.csv')
+        X_train_unimputed = pd.read_parquet(ROOT + 'data/intermediate/X_train.parquet')
 
     # load validation set if to be used
     if config['use_validation_set'] is True:
-        X_validate = pd.read_csv(ROOT + 'data/intermediate/X_validate.csv')
-        y_validate = pd.read_csv(ROOT + 'data/intermediate/y_validate.csv')
+        X_validate = pd.read_parquet(ROOT + 'data/intermediate/X_validate.parquet')
+        y_validate = pd.read_parquet(ROOT + 'data/intermediate/y_validate.parquet')
 
         
 

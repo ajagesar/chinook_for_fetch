@@ -155,10 +155,10 @@ def load_all_data():
     splitting with all metadata intact).
     """
 
-    X_train = pd.read_csv(ROOT + 'data/intermediate/X_train.csv')
-    y_train = pd.read_csv(ROOT + 'data/intermediate/y_train.csv')['in_icu_death']
-    X_test  = pd.read_csv(ROOT + 'data/intermediate/X_test.csv')
-    y_test  = pd.read_csv(ROOT + 'data/intermediate/y_test.csv')['in_icu_death']
+    X_train = pd.read_parquet(ROOT + 'data/intermediate/X_train.parquet')
+    y_train = pd.read_parquet(ROOT + 'data/intermediate/y_train.parquet')['in_icu_death']
+    X_test  = pd.read_parquet(ROOT + 'data/intermediate/X_test.parquet')
+    y_test  = pd.read_parquet(ROOT + 'data/intermediate/y_test.parquet')['in_icu_death']
 
     # db_origin for the training set.  This column must exist in one of:
     #   • X_train.csv itself (if splitting.py kept it)
@@ -170,7 +170,7 @@ def load_all_data():
         db_origin_train = X_train['care_site_name']
     else:
         # Fall back: load from the complete training snapshot
-        train_meta = pd.read_csv(ROOT + 'data/intermediate/train_data_complete.csv')
+        train_meta = pd.read_parquet(ROOT + 'data/intermediate/train_data_complete.parquet')
         # pick whichever column name exists
         col = 'care_site_name' if 'care_site_name' in train_meta.columns else 'care_site_name'
         db_origin_train = train_meta[col].reset_index(drop=True)
@@ -397,13 +397,13 @@ def train_and_evaluate_all(X_train_imp, X_train_raw_step, y_train,
         model = _train_xgb_unimputed(X_train_raw_step, y_train, hyperparams['xgb_unimputed'], random_state)
         results['xgboost_unimputed'] = _evaluate(model, 
                                                  _drop_if_present(
-                                                    pd.read_csv(ROOT + 'data/intermediate/X_test.csv').reset_index(drop=True),
+                                                    pd.read_parquet(ROOT + 'data/intermediate/X_test.parquet').reset_index(drop=True),
                                                 'db_origin').pipe(_drop_if_present, 'db origin'),
                                                 y_test, 
                                                 use_raw_test=True,
                                                 X_test_raw=_drop_if_present(
                                                     _drop_if_present(
-                                                        pd.read_csv(ROOT + 'data/intermediate/X_test.csv').reset_index(drop=True),
+                                                        pd.read_parquet(ROOT + 'data/intermediate/X_test.parquet').reset_index(drop=True),
                                                         'db_origin'),
                                                 'db origin'))
         
