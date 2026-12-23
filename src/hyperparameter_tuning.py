@@ -56,83 +56,132 @@ def main():
             # # loop over all model algorithms
             # for model in config:
             # set hyperparameter tuning code for xgboost
-            if model_key == 'xgb':
+            # if model_key == 'xgb':
 
-                # make shortcut 
-                para_sc = config['model_algorithms'][model_key]['hyperparameter_range']
+            #     # make shortcut 
+            #     para_sc = config['model_algorithms'][model_key]['hyperparameter_range']
 
-                # set parameters # TODO add all hyperparameters
-                params = {
-                    para_sc['max_depth']['label']: trial.suggest_int(para_sc['max_depth']['label'], para_sc['max_depth']['min'],para_sc['max_depth']['max']), 
-                    para_sc['min_child_weight']['label']: trial.suggest_int(para_sc['min_child_weight']['label'], para_sc['min_child_weight']['min'], para_sc['min_child_weight']['max']),
-                    para_sc['subsample']['label']: trial.suggest_float(para_sc['subsample']['label'], para_sc['subsample']['min'], para_sc['subsample']['max']),
-                    para_sc['colsample_bytree']['label']: trial.suggest_float(para_sc['colsample_bytree']['label'], para_sc['colsample_bytree']['min'], para_sc['colsample_bytree']['max']),
-                    para_sc['reg_lambda']['label']: trial.suggest_float(para_sc['reg_lambda']['label'], para_sc['reg_lambda']['min'], para_sc['reg_lambda']['max'], log=para_sc['reg_lambda']['log']),
-                    para_sc['learning_rate']['label']: trial.suggest_float(para_sc['learning_rate']['label'], para_sc['learning_rate']['min'], para_sc['learning_rate']['max'])
-                }
+            #     # set parameters # TODO add all hyperparameters
+            #     params = {
+            #         para_sc['max_depth']['label']: trial.suggest_int(para_sc['max_depth']['label'], para_sc['max_depth']['min'],para_sc['max_depth']['max']), 
+            #         para_sc['min_child_weight']['label']: trial.suggest_int(para_sc['min_child_weight']['label'], para_sc['min_child_weight']['min'], para_sc['min_child_weight']['max']),
+            #         para_sc['subsample']['label']: trial.suggest_float(para_sc['subsample']['label'], para_sc['subsample']['min'], para_sc['subsample']['max']),
+            #         para_sc['colsample_bytree']['label']: trial.suggest_float(para_sc['colsample_bytree']['label'], para_sc['colsample_bytree']['min'], para_sc['colsample_bytree']['max']),
+            #         para_sc['reg_lambda']['label']: trial.suggest_float(para_sc['reg_lambda']['label'], para_sc['reg_lambda']['min'], para_sc['reg_lambda']['max'], log=para_sc['reg_lambda']['log']),
+            #         para_sc['learning_rate']['label']: trial.suggest_float(para_sc['learning_rate']['label'], para_sc['learning_rate']['min'], para_sc['learning_rate']['max'])
+            #     }
 
-                # initiate model
-                model = xgb.XGBClassifier(**params, objective="binary:logistic", enable_categorical=True, random_state=random_state, tree_method='hist')
+            #     # initiate model
+            #     model = xgb.XGBClassifier(**params, objective="binary:logistic", enable_categorical=True, random_state=random_state, tree_method='hist')
 
-                # TODO make XGBoost work with sklearn's cross_val_score API
-                # # apply 5-fold crossvalidation -> does not work with sklearn API
-                # scores = cross_val_score(model, X_train_imputed, y_train, cv=5, scoring='f1')
+            #     # TODO make XGBoost work with sklearn's cross_val_score API
+            #     # # apply 5-fold crossvalidation -> does not work with sklearn API
+            #     # scores = cross_val_score(model, X_train_imputed, y_train, cv=5, scoring='f1')
 
-                dtrain = xgb.DMatrix(X_train, label=y_train)
-                # dvalidate = xgb.DMatric(X_validate, label=y_validate)
+            #     dtrain = xgb.DMatrix(X_train, label=y_train)
+            #     # dvalidate = xgb.DMatric(X_validate, label=y_validate)
 
-                if config['use_cross_validation'] is True:
-                    scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
-                    return scores.values[-1][2]
+            #     if config['use_cross_validation'] is True:
+            #         scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
+            #         return scores.values[-1][2]
                     
-                elif config['use_validation_set'] is True:
-                    model.fit(X_train, y_train)
-                    y_pred = model.predict_proba(X_validate)[:,1]
-                    return roc_auc_score(y_validate, y_pred)
+            #     elif config['use_validation_set'] is True:
+            #         model.fit(X_train, y_train)
+            #         y_pred = model.predict_proba(X_validate)[:,1]
+            #         return roc_auc_score(y_validate, y_pred)
 
-                else:
-                    return 'error, no method specified to tune hyperparameters'
+            #     else:
+            #         return 'error, no method specified to tune hyperparameters'
 
-                # scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
+            #     # scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
                 
-                # return  scores.values[-1][2] # order or results: train-auc-mean, train-auc-std, test-auc-mean, test-auc-std -> get test-auc-mean[2] from latest iteration[-1]
+            #     # return  scores.values[-1][2] # order or results: train-auc-mean, train-auc-std, test-auc-mean, test-auc-std -> get test-auc-mean[2] from latest iteration[-1]
             
-            if model_key == 'xgb_unimputed':
+            # if model_key == 'xgb_unimputed':
 
-                # make shortcut 
+            #     # make shortcut 
+            #     para_sc = config['model_algorithms'][model_key]['hyperparameter_range']
+
+            #     # set parameters # TODO add all hyperparameters
+            #     params = {
+            #         para_sc['max_depth']['label']: trial.suggest_int(para_sc['max_depth']['label'], para_sc['max_depth']['min'],para_sc['max_depth']['max']), 
+            #         para_sc['min_child_weight']['label']: trial.suggest_int(para_sc['min_child_weight']['label'], para_sc['min_child_weight']['min'], para_sc['min_child_weight']['max']),
+            #         para_sc['subsample']['label']: trial.suggest_float(para_sc['subsample']['label'], para_sc['subsample']['min'], para_sc['subsample']['max']),
+            #         para_sc['colsample_bytree']['label']: trial.suggest_float(para_sc['colsample_bytree']['label'], para_sc['colsample_bytree']['min'], para_sc['colsample_bytree']['max']),
+            #         para_sc['reg_lambda']['label']: trial.suggest_float(para_sc['reg_lambda']['label'], para_sc['reg_lambda']['min'], para_sc['reg_lambda']['max'], log=para_sc['reg_lambda']['log']),
+            #         para_sc['learning_rate']['label']: trial.suggest_float(para_sc['learning_rate']['label'], para_sc['learning_rate']['min'], para_sc['learning_rate']['max'])
+            #     }
+
+            #     # initiate model
+            #     model = xgb.XGBClassifier(**params, objective="binary:logistic", enable_categorical=True, random_state=random_state, tree_method='hist')
+
+            #     # TODO make XGBoost work with sklearn's cross_val_score API
+            #     # # apply 5-fold crossvalidation -> does not work with sklearn API
+            #     # scores = cross_val_score(model, X_train_imputed, y_train, cv=5, scoring='f1')
+
+            #     dtrain = xgb.DMatrix(X_train_unimputed, label=y_train, enable_categorical=True)
+            #     # dvalidate = xgb.DMatric(X_validate, label=y_validate)
+
+            #     if config['use_cross_validation'] is True:
+            #         scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
+            #         return scores.values[-1][2]
+                    
+            #     elif config['use_validation_set'] is True:
+            #         model.fit(X_train_unimputed, y_train)
+            #         y_pred = model.predict_proba(X_validate)[:,1]
+            #         return roc_auc_score(y_validate, y_pred)
+
+            #     else:
+            #         return 'error, no method specified to tune hyperparameters'
+                
+            if model_key in ('xgb', 'xgb_unimputed'):
+
+                # make shortcut
                 para_sc = config['model_algorithms'][model_key]['hyperparameter_range']
 
-                # set parameters # TODO add all hyperparameters
+                def suggest_int(name):
+                    p = para_sc[name]
+                    return trial.suggest_int(p['label'], p['min'], p['max'])
+
+                def suggest_float(name, log=False):
+                    p = para_sc[name]
+                    return trial.suggest_float(p['label'], p['min'], p['max'], log=log)
+
+                # set parameters
                 params = {
-                    para_sc['max_depth']['label']: trial.suggest_int(para_sc['max_depth']['label'], para_sc['max_depth']['min'],para_sc['max_depth']['max']), 
-                    para_sc['min_child_weight']['label']: trial.suggest_int(para_sc['min_child_weight']['label'], para_sc['min_child_weight']['min'], para_sc['min_child_weight']['max']),
-                    para_sc['subsample']['label']: trial.suggest_float(para_sc['subsample']['label'], para_sc['subsample']['min'], para_sc['subsample']['max']),
-                    para_sc['colsample_bytree']['label']: trial.suggest_float(para_sc['colsample_bytree']['label'], para_sc['colsample_bytree']['min'], para_sc['colsample_bytree']['max']),
-                    para_sc['reg_lambda']['label']: trial.suggest_float(para_sc['reg_lambda']['label'], para_sc['reg_lambda']['min'], para_sc['reg_lambda']['max'], log=para_sc['reg_lambda']['log']),
-                    para_sc['learning_rate']['label']: trial.suggest_float(para_sc['learning_rate']['label'], para_sc['learning_rate']['min'], para_sc['learning_rate']['max'])
+                    para_sc['max_depth']['label']: suggest_int('max_depth'),
+                    para_sc['min_child_weight']['label']: suggest_int('min_child_weight'),
+                    para_sc['subsample']['label']: suggest_float('subsample'),
+                    para_sc['colsample_bytree']['label']: suggest_float('colsample_bytree'),
+                    para_sc['reg_lambda']['label']: suggest_float('reg_lambda', log=para_sc['reg_lambda']['log']),
+                    para_sc['learning_rate']['label']: suggest_float('learning_rate')
                 }
 
-                # initiate model
-                model = xgb.XGBClassifier(**params, objective="binary:logistic", enable_categorical=True, random_state=random_state, tree_method='hist')
-
-                # TODO make XGBoost work with sklearn's cross_val_score API
-                # # apply 5-fold crossvalidation -> does not work with sklearn API
-                # scores = cross_val_score(model, X_train_imputed, y_train, cv=5, scoring='f1')
-
-                dtrain = xgb.DMatrix(X_train_unimputed, label=y_train, enable_categorical=True)
-                # dvalidate = xgb.DMatric(X_validate, label=y_validate)
+                # pick the training data for this model
+                X = X_train if model_key == 'xgb' else X_train_unimputed
 
                 if config['use_cross_validation'] is True:
-                    scores = xgb.cv(params, dtrain, nfold=5, stratified=True, early_stopping_rounds=40, num_boost_round=10000, seed=random_state, metrics='auc')
-                    return scores.values[-1][2]
-                    
+                    cv_params = {**params, 'objective': 'binary:logistic', 'tree_method': 'hist'}
+                    dtrain = xgb.DMatrix(X, label=y_train, enable_categorical=True)
+                    scores = xgb.cv(cv_params, dtrain, nfold=5, stratified=True,
+                                    early_stopping_rounds=40, num_boost_round=10000,
+                                    seed=random_state, metrics='auc')
+                    trial.set_user_attr('n_estimators', len(scores))
+                    return scores['test-auc-mean'].iloc[-1]
+
                 elif config['use_validation_set'] is True:
-                    model.fit(X_train_unimputed, y_train)
-                    y_pred = model.predict_proba(X_validate)[:,1]
+                    model = xgb.XGBClassifier(
+                        **params, objective='binary:logistic', enable_categorical=True,
+                        random_state=random_state, tree_method='hist',
+                        n_estimators=10000, early_stopping_rounds=40, eval_metric='auc'
+                    )
+                    model.fit(X, y_train, eval_set=[(X_validate, y_validate)], verbose=False)
+                    trial.set_user_attr('n_estimators', model.best_iteration + 1)
+                    y_pred = model.predict_proba(X_validate)[:, 1]
                     return roc_auc_score(y_validate, y_pred)
 
                 else:
-                    return 'error, no method specified to tune hyperparameters'
+                    raise ValueError('no method specified to tune hyperparameters')
             
             if model_key == 'logreg':
 
